@@ -1,0 +1,3208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Our Family Cookbook</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #faf7f2;
+    --warm-white: #fff9f0;
+    --brown: #3d2b1f;
+    --rust: #c4622d;
+    --sage: #7a9e7e;
+    --gold: #d4a853;
+    --light-brown: #8b6347;
+    --card-bg: #ffffff;
+    --shadow: 0 4px 24px rgba(61,43,31,0.10);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--brown);
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  header {
+    background: var(--brown);
+    color: var(--cream);
+    padding: 36px 24px 28px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(45deg, transparent, transparent 40px, rgba(255,255,255,0.02) 40px, rgba(255,255,255,0.02) 80px);
+  }
+  header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    letter-spacing: -0.5px;
+    position: relative;
+  }
+  header h1 em { color: var(--gold); font-style: italic; }
+  header p.subtitle {
+    margin-top: 8px;
+    font-size: 0.95rem;
+    font-weight: 300;
+    opacity: 0.7;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    position: relative;
+  }
+  .recipe-count {
+    display: inline-block;
+    margin-top: 14px;
+    background: var(--rust);
+    color: white;
+    font-size: 0.8rem;
+    font-weight: 500;
+    padding: 4px 14px;
+    border-radius: 20px;
+    letter-spacing: 0.05em;
+    position: relative;
+  }
+
+  /* CONTROLS */
+  .controls {
+    background: var(--warm-white);
+    border-bottom: 1px solid rgba(61,43,31,0.08);
+    padding: 16px 24px;
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 12px rgba(61,43,31,0.06);
+  }
+  .search-wrap {
+    flex: 1;
+    min-width: 200px;
+    position: relative;
+  }
+  .search-wrap input {
+    width: 100%;
+    padding: 10px 16px 10px 40px;
+    border: 1.5px solid rgba(61,43,31,0.15);
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    background: white;
+    color: var(--brown);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .search-wrap input:focus { border-color: var(--rust); }
+  .search-wrap svg {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    opacity: 0.4;
+  }
+  .filter-tags {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .tag-btn {
+    padding: 7px 14px;
+    border-radius: 20px;
+    border: 1.5px solid rgba(61,43,31,0.15);
+    background: white;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 500;
+    cursor: pointer;
+    color: var(--brown);
+    transition: all 0.18s;
+  }
+  .tag-btn:hover, .tag-btn.active {
+    background: var(--rust);
+    border-color: var(--rust);
+    color: white;
+  }
+  .shopping-btn {
+    padding: 9px 18px;
+    background: var(--sage);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.2s;
+    white-space: nowrap;
+  }
+  .shopping-btn:hover { background: #5e8562; }
+
+  /* GRID */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 24px;
+    padding: 28px 24px;
+    max-width: 1300px;
+    margin: 0 auto;
+  }
+  .no-results {
+    grid-column: 1/-1;
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--light-brown);
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+    font-style: italic;
+  }
+
+  /* RECIPE CARD */
+  .card {
+    background: var(--card-bg);
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.22s, box-shadow 0.22s;
+    border: 1px solid rgba(61,43,31,0.06);
+    animation: fadeUp 0.4s ease both;
+  }
+  .card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 40px rgba(61,43,31,0.15);
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .card-header {
+    background: linear-gradient(135deg, var(--brown) 0%, #5a3d2b 100%);
+    padding: 22px 20px 18px;
+    color: white;
+    position: relative;
+  }
+  .card-category {
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    opacity: 0.6;
+    margin-bottom: 6px;
+  }
+  .card-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem;
+    line-height: 1.3;
+  }
+  .card-emoji {
+    position: absolute;
+    top: 16px;
+    right: 18px;
+    font-size: 2rem;
+    opacity: 0.6;
+  }
+  .card-meta {
+    display: flex;
+    gap: 14px;
+    padding: 14px 20px;
+    border-bottom: 1px solid rgba(61,43,31,0.06);
+    font-size: 0.82rem;
+    color: var(--light-brown);
+  }
+  .meta-item { display: flex; align-items: center; gap: 5px; }
+  .card-tags {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    padding: 12px 20px 14px;
+  }
+  .recipe-tag {
+    font-size: 0.72rem;
+    font-weight: 500;
+    padding: 3px 10px;
+    border-radius: 12px;
+    background: rgba(196,98,45,0.1);
+    color: var(--rust);
+  }
+  .card-footer {
+    padding: 12px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid rgba(61,43,31,0.06);
+  }
+  .servings-badge {
+    font-size: 0.8rem;
+    color: var(--light-brown);
+  }
+  .view-btn {
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--rust);
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  /* MODAL */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(20,12,6,0.65);
+    z-index: 1000;
+    backdrop-filter: blur(3px);
+    overflow-y: auto;
+    padding: 24px;
+  }
+  .modal-overlay.open { display: flex; align-items: flex-start; justify-content: center; }
+  .modal {
+    background: var(--warm-white);
+    border-radius: 18px;
+    max-width: 720px;
+    width: 100%;
+    margin: auto;
+    overflow: hidden;
+    box-shadow: 0 24px 80px rgba(0,0,0,0.3);
+    animation: modalIn 0.28s ease;
+  }
+  @keyframes modalIn {
+    from { opacity: 0; transform: scale(0.96) translateY(12px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  .modal-header {
+    background: linear-gradient(135deg, var(--brown) 0%, #5a3d2b 100%);
+    padding: 28px 28px 24px;
+    color: white;
+    position: relative;
+  }
+  .modal-category {
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    opacity: 0.55;
+    margin-bottom: 8px;
+  }
+  .modal-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.5rem, 4vw, 2rem);
+    line-height: 1.2;
+  }
+  .modal-close {
+    position: absolute;
+    top: 18px;
+    right: 20px;
+    background: rgba(255,255,255,0.15);
+    border: none;
+    color: white;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    font-size: 1.2rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s;
+  }
+  .modal-close:hover { background: rgba(255,255,255,0.25); }
+  .modal-meta {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    padding: 16px 28px;
+    border-bottom: 1px solid rgba(61,43,31,0.08);
+    font-size: 0.85rem;
+    color: var(--light-brown);
+    background: white;
+  }
+  .modal-body {
+    padding: 24px 28px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 28px;
+  }
+  @media (max-width: 580px) { .modal-body { grid-template-columns: 1fr; } }
+  .modal-section h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.05rem;
+    color: var(--rust);
+    margin-bottom: 12px;
+    padding-bottom: 6px;
+    border-bottom: 2px solid rgba(196,98,45,0.15);
+  }
+  .ingredient-list { list-style: none; }
+  .ingredient-list li {
+    padding: 5px 0;
+    font-size: 0.88rem;
+    border-bottom: 1px solid rgba(61,43,31,0.05);
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .ingredient-list li::before { content: '·'; color: var(--rust); flex-shrink: 0; margin-top: 1px; }
+  .instructions-list { list-style: none; counter-reset: steps; }
+  .instructions-list li {
+    counter-increment: steps;
+    padding: 8px 0;
+    font-size: 0.87rem;
+    line-height: 1.55;
+    border-bottom: 1px solid rgba(61,43,31,0.05);
+    display: grid;
+    grid-template-columns: 24px 1fr;
+    gap: 10px;
+  }
+  .instructions-list li::before {
+    content: counter(steps);
+    background: var(--rust);
+    color: white;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    font-size: 0.7rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .modal-notes {
+    margin: 0 28px 20px;
+    background: rgba(212,168,83,0.1);
+    border-left: 3px solid var(--gold);
+    border-radius: 0 8px 8px 0;
+    padding: 12px 16px;
+    font-size: 0.85rem;
+    color: var(--brown);
+    font-style: italic;
+  }
+  .nutrition-box {
+    margin: 0 28px 20px;
+    background: rgba(122,158,126,0.1);
+    border-radius: 10px;
+    padding: 14px 18px;
+  }
+  .nutrition-box h4 {
+    font-size: 0.8rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--sage);
+    margin-bottom: 8px;
+  }
+  .nutrition-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+    gap: 8px;
+  }
+  .nutrition-item {
+    text-align: center;
+    background: white;
+    border-radius: 8px;
+    padding: 8px 6px;
+  }
+  .nutrition-item .n-val { font-size: 1.1rem; font-weight: 700; color: var(--sage); }
+  .nutrition-item .n-label { font-size: 0.68rem; text-transform: uppercase; color: var(--light-brown); margin-top: 2px; }
+  .modal-actions {
+    padding: 16px 28px 24px;
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .btn-print, .btn-shop {
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    transition: all 0.18s;
+  }
+  .btn-print { background: var(--brown); color: white; }
+  .btn-print:hover { background: #5a3d2b; }
+  .btn-shop { background: var(--sage); color: white; }
+  .btn-shop:hover { background: #5e8562; }
+
+  /* SHOPPING LIST PANEL */
+  .shopping-panel {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(20,12,6,0.65);
+    z-index: 2000;
+    backdrop-filter: blur(3px);
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+  .shopping-panel.open { display: flex; }
+  .shopping-inner {
+    background: var(--warm-white);
+    border-radius: 18px;
+    max-width: 520px;
+    width: 100%;
+    padding: 28px;
+    box-shadow: 0 24px 80px rgba(0,0,0,0.3);
+    max-height: 80vh;
+    overflow-y: auto;
+    animation: modalIn 0.28s ease;
+  }
+  .shopping-inner h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    margin-bottom: 6px;
+  }
+  .shopping-inner p { font-size: 0.85rem; color: var(--light-brown); margin-bottom: 20px; }
+  .shop-recipe-select { margin-bottom: 16px; }
+  .shop-recipe-select label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.88rem;
+    transition: background 0.15s;
+  }
+  .shop-recipe-select label:hover { background: rgba(61,43,31,0.05); }
+  .shop-recipe-select input[type=checkbox] { accent-color: var(--rust); width: 16px; height: 16px; }
+  .generate-list-btn {
+    width: 100%;
+    padding: 12px;
+    background: var(--rust);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 500;
+    cursor: pointer;
+    margin-top: 8px;
+    transition: background 0.2s;
+  }
+  .generate-list-btn:hover { background: #a84f22; }
+  .shopping-list-output {
+    margin-top: 20px;
+    background: white;
+    border-radius: 10px;
+    padding: 18px;
+    border: 1px solid rgba(61,43,31,0.08);
+  }
+  .shopping-list-output h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    margin-bottom: 12px;
+    color: var(--rust);
+  }
+  .shopping-list-output ul { list-style: none; }
+  .shopping-list-output ul li {
+    padding: 5px 0;
+    font-size: 0.87rem;
+    border-bottom: 1px solid rgba(61,43,31,0.05);
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+  }
+  .shopping-list-output ul li::before { content: '☐'; color: var(--rust); flex-shrink: 0; }
+  .copy-list-btn {
+    margin-top: 14px;
+    width: 100%;
+    padding: 10px;
+    background: var(--brown);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .copy-list-btn:hover { background: #5a3d2b; }
+  .panel-close {
+    float: right;
+    background: none;
+    border: none;
+    font-size: 1.4rem;
+    cursor: pointer;
+    color: var(--light-brown);
+    margin-top: -4px;
+  }
+
+  @media print {
+    header, .controls, .grid { display: none; }
+    .modal-overlay { display: block !important; position: static; background: none; }
+    .modal { box-shadow: none; max-width: 100%; }
+    .modal-actions, .modal-close { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Our <em>Family</em> Cookbook</h1>
+  <p class="subtitle">Tried, tested & loved</p>
+  <span class="recipe-count" id="recipeCountBadge">10 recipes</span>
+</header>
+
+<div class="controls">
+  <div class="search-wrap">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <input type="text" id="searchInput" placeholder="Search recipes, ingredients…">
+  </div>
+  <div class="filter-tags">
+    <button class="tag-btn active" data-filter="all">All</button>
+    <button class="tag-btn" data-filter="chicken">Chicken</button>
+    <button class="tag-btn" data-filter="beef">Beef</button>
+    <button class="tag-btn" data-filter="mexican">Mexican</button>
+    <button class="tag-btn" data-filter="quick">Quick</button>
+    <button class="tag-btn" data-filter="kid-friendly">Kid Friendly</button>
+    <button class="tag-btn" data-filter="italian">Italian</button>
+    <button class="tag-btn" data-filter="vegetarian">Vegetarian</button>
+    <button class="tag-btn" data-filter="slow-cooker">Slow Cooker</button>
+    <button class="tag-btn" data-filter="breakfast">Breakfast</button>
+    <button class="tag-btn" data-filter="salad">Salads & Sides</button>
+  </div>
+  <button class="shopping-btn" onclick="openShoppingPanel()">🛒 Shopping List</button>
+</div>
+
+<div class="grid" id="recipeGrid"></div>
+
+<!-- Recipe Modal -->
+<div class="modal-overlay" id="modalOverlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal" id="recipeModal">
+    <div class="modal-header">
+      <div class="modal-category" id="modalCategory"></div>
+      <h2 class="modal-title" id="modalTitle"></h2>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-meta" id="modalMeta"></div>
+    <div class="modal-body">
+      <div class="modal-section">
+        <h3>Ingredients</h3>
+        <ul class="ingredient-list" id="modalIngredients"></ul>
+      </div>
+      <div class="modal-section">
+        <h3>Instructions</h3>
+        <ol class="instructions-list" id="modalInstructions"></ol>
+      </div>
+    </div>
+    <div id="modalNutrition"></div>
+    <div id="modalNotes"></div>
+    <div class="modal-actions">
+      <button class="btn-print" onclick="window.print()">🖨 Print Recipe</button>
+      <button class="btn-shop" onclick="addToShoppingFromModal()">+ Add to Shopping List</button>
+    </div>
+  </div>
+</div>
+
+<!-- Shopping List Panel -->
+<div class="shopping-panel" id="shoppingPanel">
+  <div class="shopping-inner">
+    <button class="panel-close" onclick="closeShoppingPanel()">✕</button>
+    <h2>Shopping List</h2>
+    <p>Select recipes to generate your shopping list</p>
+    <div class="shop-recipe-select" id="shopRecipeSelect"></div>
+    <button class="generate-list-btn" onclick="generateShoppingList()">Generate Shopping List</button>
+    <div class="shopping-list-output" id="shoppingListOutput" style="display:none">
+      <h3>Your Ingredients</h3>
+      <ul id="shoppingListItems"></ul>
+      <button class="copy-list-btn" onclick="copyList()">Copy to Clipboard</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const recipes = [
+  {
+    id: 11,
+    title: "Baked Creamy Chicken Taquitos",
+    category: "Mexican",
+    emoji: "🌯",
+    tags: ["chicken", "mexican", "kid-friendly"],
+    servings: 12,
+    prepTime: null,
+    cookTime: null,
+    totalTime: null,
+    calories: null,
+    nutrition: null,
+    costPerMeal: null,
+    ingredients: [
+      "1/3 cup (3 oz) cream cheese (low fat is fine, avoid fat free)",
+      "1/4 cup green salsa",
+      "1 tablespoon fresh lime juice",
+      "1/2 teaspoon cumin",
+      "1 teaspoon chili powder",
+      "1/2 teaspoon onion powder",
+      "1/4 teaspoon granulated garlic, or garlic powder",
+      "3 tablespoons chopped cilantro",
+      "2 tablespoons sliced green onions",
+      "2 cups shredded cooked chicken (for extra yumminess, use grilled taco chicken!)",
+      "1 cup grated pepperjack or plain jack cheese",
+      "small flour or corn tortillas",
+      "kosher salt",
+      "cooking spray or olive oil"
+    ],
+    instructions: [
+      "FOR THE FILLING: Heat cream cheese in the microwave for about 20-30 seconds so it's soft and easy to stir.",
+      "Add green salsa, lime juice, cumin, chili powder, onion powder and granulated garlic.",
+      "Stir to combine and then add cilantro and green onions.",
+      "Add chicken and cheese and combine well. (You can prepare up to this step ahead of time — just keep the mixture in the fridge.)",
+      "FOR THE TAQUITOS: Heat oven to 425. Line a baking sheet with foil and lightly coat with cooking spray.",
+      "If using corn tortillas, work with a few tortillas at a time and heat in the microwave, wrapped in damp paper towels until they are soft enough to roll without cracking — usually 20-30 seconds will do it. If using flour tortillas, straight from the fridge works.",
+      "Place 2-3 tablespoons of chicken mixture on the lower third of a tortilla, keeping it about 1 inch from the edges. Roll up tortillas and place seam down on a baking sheet, not touching one another.",
+      "Spray lightly with cooking spray, or lightly brush with olive oil and sprinkle lightly with kosher salt.",
+      "Place pan in oven and bake for 15-20 minutes or until crisp and the ends start to get golden brown.",
+      "Remove from oven and let cool slightly before serving. Dip in sour cream, or our favorite: Creamy Lime-Cilantro Ranch."
+    ],
+    notes: "Author: Our Best Bites. 4 stars from 4 reviews. Yield: 12 taquitos. Pair with Creamy Lime Cilantro Dressing."
+  },
+  {
+    id: 12,
+    title: "Bee-Bim Bop",
+    category: "Asian",
+    emoji: "🍚",
+    tags: ["beef", "quick", "kid-friendly"],
+    servings: 4,
+    prepTime: null,
+    cookTime: null,
+    totalTime: null,
+    calories: null,
+    nutrition: null,
+    costPerMeal: null,
+    ingredients: [
+      "3 cups white rice (family note: Double this!)",
+      "2 cloves garlic, peeled",
+      "2 green onions (scallions)",
+      "5 tablespoons soy sauce",
+      "2 tablespoons sugar",
+      "2 tablespoons vegetable oil",
+      "1 teaspoon sesame seeds, roasted (optional)",
+      "1 tablespoon sesame oil (optional)",
+      "1/8 teaspoon black pepper",
+      "MEAT: 1 pound tender lean beef (such as sirloin tip)",
+      "VEGETABLES: 2 pkgs frozen spinach, defrosted, or 1 pound fresh spinach, washed",
+      "2 carrots",
+      "1 pound mung bean sprouts",
+      "4 eggs",
+      "salt and pepper",
+      "vegetable oil for frying",
+      "SERVE WITH: Ko-chee-chang (Korean hot-pepper paste, optional)",
+      "Kimchee (Korean pickled cabbage, optional)"
+    ],
+    instructions: [
+      "YOU: Pour 2 cups of rice into a nice cooker or pot. Add 4 cups of water. If you have a nice cooker, put the lid on and press the button. Grownup: If using a pot, put over high flame until water boils, then lower the flame, cover the pot and let simmer for 20-30 minutes until rice is tender and water absorbed.",
+      "GROWNUP: Mince the garlic and chop the green onions. Slice the beef into very thin slices.",
+      "YOU: Put all the beef into the bowl with the marinade. Stir well with a big spoon. Wash your hands. Then stick your hands into the bowl, grab handfuls of beef and squish all of it around for 2-3 minutes. This makes it nice and tender. When you finish, wash the marinade off your hands. Set the beef aside.",
+      "Cook spinach, carrots, and bean sprouts separately in a little oil and season with salt and pepper.",
+      "Fry eggs sunny-side up.",
+      "Serve rice in bowls topped with arranged vegetables, beef, and a fried egg. Add ko-chee-chang and kimchee if desired."
+    ],
+    notes: "A family-friendly Korean rice bowl. Ko-chee-chang and kimchee available at Asian grocery stores and many large supermarkets."
+  },
+  {
+    id: 13,
+    title: "Bucca Di Beppo Spicy Chicken Rigatoni",
+    category: "Italian",
+    emoji: "🍝",
+    tags: ["chicken", "quick"],
+    servings: 6,
+    prepTime: "10 min",
+    cookTime: "20 min",
+    totalTime: "30 min",
+    calories: null,
+    nutrition: null,
+    costPerMeal: null,
+    ingredients: [
+      "2 boneless skinless chicken breasts, cut into thin strips",
+      "1 tablespoon minced garlic",
+      "1/2 teaspoon crushed red pepper flakes (+ more to taste)",
+      "1/4 teaspoon coarse black pepper",
+      "3-4 tablespoons olive oil",
+      "2 cups Alfredo sauce (store bought is fine)",
+      "2 cups marinara sauce (store bought is fine)",
+      "1 lb (16 oz) rigatoni noodles, cooked al dente",
+      "1/2 cup cooked peas",
+      "2 tablespoons butter",
+      "Sprinkling of fresh Parmesan cheese and red pepper flakes for garnish"
+    ],
+    instructions: [
+      "In a large skillet on medium-high heat, heat two tablespoons olive oil. Sauté garlic, red pepper flakes, and coarse black pepper for 2-3 minutes.",
+      "Add in thin strips of chicken breast, 1/4 teaspoon salt, and cook until chicken is cooked through. This should only take a few minutes because the chicken is cut thin.",
+      "Add in marinara sauce and stir. Add in Alfredo sauce and stir. Let the sauces simmer for about 10 minutes.",
+      "To the sauce, add two tablespoons butter and 1/2 cup peas. Stir until the butter melts.",
+      "Combine the sauce mixture with cooked pasta. Garnish with fresh Parmesan cheese, and a pinch or two of red pepper flake."
+    ],
+    notes: "Source: Six Sisters Stuff (7/29/2018). Tastes just like the Spicy Chicken Rigatoni from Bucca Di Beppo!"
+  },
+  {
+    id: 14,
+    title: "Chicken Bake (Delish)",
+    category: "American",
+    emoji: "🍗",
+    tags: ["chicken", "kid-friendly"],
+    servings: 6,
+    prepTime: "30 min",
+    cookTime: null,
+    totalTime: "1 hr",
+    calories: null,
+    nutrition: null,
+    costPerMeal: null,
+    ingredients: [
+      "1/2 lb. bacon",
+      "2 tbsp. extra-virgin olive oil, divided",
+      "1 lb. chicken breast",
+      "1 tsp. Italian seasoning",
+      "kosher salt",
+      "freshly ground black pepper",
+      "1/2 c. freshly grated Parmesan, plus more for sprinkling",
+      "1 lb. pizza dough",
+      "1/4 c. Caesar dressing",
+      "2 c. shredded mozzarella, plus more for sprinkling",
+      "2 green onions, thinly sliced",
+      "Egg wash",
+      "2 tbsp. chopped parsley"
+    ],
+    instructions: [
+      "Preheat oven to 425° and line a baking sheet with parchment paper.",
+      "In a large skillet over medium heat, cook bacon until crispy. Drain on a paper towel-lined plate then chop into small pieces. Wipe skillet clean.",
+      "Season chicken with Italian seasoning, salt and pepper. Cook in remaining olive oil in the skillet until cooked through. Let rest then slice or shred.",
+      "On a floured surface, roll out pizza dough into a large rectangle.",
+      "Spread Caesar dressing over the dough. Top with chicken, bacon, mozzarella, Parmesan, and green onions.",
+      "Roll up the dough tightly like a log. Seal edges, place seam-side down on baking sheet.",
+      "Brush with egg wash and sprinkle with more mozzarella and Parmesan.",
+      "Bake until golden brown, about 25-30 minutes. Garnish with parsley and slice to serve."
+    ],
+    notes: "From Delish, by Lauren Miyashiro (June 2017). Yields 6 servings. Prep Time: 30 mins, Total Time: 1 hour."
+  },
+  {
+    id: 15,
+    title: "Chicken Gyros for 2",
+    category: "Mediterranean",
+    emoji: "🫓",
+    tags: ["chicken", "quick"],
+    servings: 2,
+    prepTime: "25 min",
+    cookTime: null,
+    totalTime: "25 min",
+    calories: null,
+    nutrition: null,
+    costPerMeal: null,
+    ingredients: [
+      "1/4 cup lemon juice",
+      "2 tablespoons olive oil",
+      "3/4 teaspoon garlic, minced — divided use",
+      "1/2 teaspoon ground mustard",
+      "1/2 teaspoon dried oregano",
+      "1/2 lb boneless skinless chicken breast, cut into 1/2 inch strips",
+      "1/2 cup cucumber, chopped",
+      "4/3 cup nonfat yogurt, plain or 1/3 cup low-fat yogurt (family note: 2 containers of yogurt)",
+      "1/4 teaspoon dill weed",
+      "2 gyro bread or 2 pita bread",
+      "1/2 small red onion, thinly sliced"
+    ],
+    instructions: [
+      "Combine lemon juice, oil, 1/2 teaspoon of the garlic, mustard and oregano in a gallon zip-top plastic bag.",
+      "Add chicken and seal bag. Gently move chicken around to distribute marinade evenly.",
+      "Refrigerate at least 1 hour.",
+      "In a small bowl combine cucumber, yogurt, dill and remaining garlic. Cover and refrigerate until serving. (NOTE: Cucumbers have a lot of moisture — drain them well and squeeze out water if you want a less runny sauce.)",
+      "Drain chicken, discarding marinade.",
+      "In a large nonstick skillet sauté the chicken for 7-8 minutes or until juices run clear.",
+      "Spoon half the chicken on each pita and top with cucumber mixture and sliced onion.",
+      "Lettuce and tomato may be added if you like."
+    ],
+    notes: "Recipe from Food.com by Mama's Kitchen (Hope). 67 Reviews. Total Time: 25 mins plus 1 hour marinating."
+  },
+  {
+    id: 16,
+    title: "Chipotle Ranch BBQ Chicken Wraps",
+    category: "American",
+    emoji: "🌯",
+    tags: ["chicken", "quick", "kid-friendly"],
+    servings: 4,
+    prepTime: "15 min",
+    cookTime: null,
+    totalTime: "15 min",
+    calories: null,
+    nutrition: null,
+    costPerMeal: null,
+    ingredients: [
+      "4 extra large whole wheat tortillas",
+      "1 tablespoon olive oil",
+      "2 boneless skinless chicken breasts (12-14 ounces)",
+      "Seasoned salt and Pepper",
+      "1/2 of 1 package (16 ounces) coleslaw",
+      "1/4 cup KC Masterpiece Hickory Brown Sugar Barbecue Sauce",
+      "1/4 cup chipotle (or plain) ranch dressing, store-bought or homemade",
+      "Optional additions: red onion, avocado, Colby Jack cheese, fresh cilantro"
+    ],
+    instructions: [
+      "Heat up the olive oil in a large non-stick skillet over medium-high heat.",
+      "Remove any fat from the chicken and rub seasoned salt and pepper onto both sides of the breasts. Make sure the breasts are about the same size and thickness (pound them if needed).",
+      "Once the skillet is really hot, use tongs to place the chicken in the skillet. Allow it to brown for about 3-5 minutes and then flip the chicken to the other side. Cover the skillet and reduce the heat to just below medium heat.",
+      "Cook for another 5-8 minutes (depending on thickness) until completely cooked through.",
+      "Remove the chicken onto a cutting board and allow to cool while prepping the other ingredients.",
+      "Toss the coleslaw with the BBQ sauce and chipotle or plain ranch. (To make your own chipotle ranch, check the recipe post.)",
+      "Top the tortillas with the dressed coleslaw and whatever toppings you enjoy. Put on Colby Jack cheese slices, sliced avocado pieces, some red onion slices, and fresh cilantro.",
+      "Chop up the slightly cooled chicken into bite-sized pieces and add to the tortilla. Squeeze on some extra BBQ sauce if desired.",
+      "Roll them up and enjoy immediately."
+    ],
+    notes: "Author: Chelsea (Chelsea's Messy Apron). Quick 15-minute meal. 4 large wraps."
+  },
+  {
+    id: 17,
+    title: "Chicken Taco Casserole",
+    category: "Mexican",
+    emoji: "🥘",
+    tags: ["chicken", "mexican", "kid-friendly"],
+    servings: 6,
+    prepTime: "5 min",
+    cookTime: "35 min",
+    totalTime: "40 min",
+    calories: 337,
+    nutrition: null,
+    costPerMeal: null,
+    ingredients: [
+      "4 packed cups shredded chicken (1 pound)",
+      "1 (15-ounce) can black beans, rinsed and drained",
+      "1 cup frozen corn",
+      "1 cup plain greek yogurt (see notes — I used 4% fat)",
+      "3/4 cup salsa",
+      "2 tablespoons taco seasoning",
+      "1 cup shredded cheese (2 ounces)",
+      "1 packed cup tortilla chips (1 ounce)",
+      "salt and pepper to taste",
+      "FAMILY NOTE: Add 1 Bell Pepper",
+      "FOR TOPPING: diced avocado, sour cream/greek yogurt, diced tomatoes, shredded lettuce",
+      "FOR SERVING: tortilla chips, tortillas, rice, or cilantro"
+    ],
+    instructions: [
+      "Preheat oven to 375 degrees and grease a 9x13 baking dish.",
+      "Make your chicken mixture: Add chicken, taco seasoning, corn, salsa, greek yogurt, and salt and pepper to a large bowl or your casserole dish and mix well to combine.",
+      "Cover with aluminum foil and bake for 30 minutes until veggies are softened.",
+      "Uncover, add shredded cheese and tortilla chips on top, then bake uncovered for an additional 5 minutes until cheese is melted.",
+      "Remove from oven and top with desired toppings. Serve with tortilla chips, tortillas, or rice."
+    ],
+    notes: "4.70 from 56 votes. Author: Kelly Nardo. 337 kcal/serving. High protein, gluten-free, great for meal prep. Family note: add 1 bell pepper."
+  },
+  {
+    id: 18,
+    title: "Copycat Ruby Tuesday Santa Fe Chicken Quesadilla",
+    category: "Mexican",
+    emoji: "🧀",
+    tags: ["chicken", "mexican", "quick", "kid-friendly"],
+    servings: 4,
+    prepTime: null,
+    cookTime: null,
+    totalTime: "18 min",
+    calories: null,
+    nutrition: null,
+    costPerMeal: null,
+    ingredients: [
+      "2 tbsp. extra virgin olive oil",
+      "3 lbs. chicken breast, skin removed",
+      "1 red onion, sliced",
+      "1 red bell pepper, seeded and sliced",
+      "1/2 cup cilantro, minced",
+      "2 cups queso fresco",
+      "6 large flour tortillas",
+      "6 tbsp. margarine"
+    ],
+    instructions: [
+      "Heat olive oil in a pan. Cook chicken in pan for about 3 minutes on each side. Remove and slice chicken, set aside.",
+      "Cook onion, pepper, and cilantro in pan for about 3 minutes.",
+      "In a separate pan over medium heat, drop in butter and begin frying tortillas.",
+      "Top the tortillas with the chicken mixture and cook until heated through.",
+      "Add queso fresco cheese and fold tortilla in half to make quesadilla.",
+      "Cook until cheese is melted and tortilla is golden. Serve immediately."
+    ],
+    notes: "Source: Recipe 4 Living (RecipeLiving.com). Shared by MichelleMcConnaughey."
+  },
+  {
+    id: 19,
+    title: "Crispy Chicken Tacos",
+    category: "Mexican",
+    emoji: "🌮",
+    tags: ["chicken", "mexican", "kid-friendly"],
+    servings: 10,
+    prepTime: null,
+    cookTime: null,
+    totalTime: null,
+    calories: null,
+    nutrition: null,
+    costPerMeal: null,
+    ingredients: [
+      "2 lbs of chicken breast (buy pre-cut strips if available, so it shreds easily)",
+      "16 ounces of salsa",
+      "8 ounces of water",
+      "All purpose seasoning like Goya Adobo (pictured in post)",
+      "12 corn tortillas",
+      "2 to 3 cups of chihuahua cheese or cheddar",
+      "Cheese",
+      "Guacamole",
+      "Sour cream",
+      "2 tablespoons of cooking oil of your choice",
+      "Any toppings you like: lettuce, tomatoes, onions or cilantro"
+    ],
+    instructions: [
+      "In a covered roasting dish, add your chicken, season with the seasoning salt, add your salsa and water. Give it a good stir. Cover and bake for 90 minutes to 2 hours at 325 degrees.",
+      "When the chicken is done cooking, leave covered and let it rest with no heat on it for 20 minutes. This way the juices soak back up into the chicken. You can also cook in a slow cooker on low 6 hours.",
+      "Shred chicken and heat tortillas in a skillet with oil until crispy.",
+      "Fill tortillas with chicken and cheese, fold in half and press with a spatula until crispy.",
+      "Serve with guacamole, sour cream, and desired toppings."
+    ],
+    notes: "Yield: approximately 10 servings. Can be made in oven OR slow cooker. Perfect make-ahead recipe."
+  },
+  {
+    id: 20,
+    title: "Easy Sesame Chicken",
+    category: "Asian",
+    emoji: "🍗",
+    tags: ["chicken", "quick", "kid-friendly"],
+    servings: 4,
+    prepTime: "15 min",
+    cookTime: "15 min",
+    totalTime: "25 min",
+    calories: null,
+    nutrition: null,
+    costPerMeal: "$1.44/serving",
+    ingredients: [
+      "CHICKEN:",
+      "1 large egg",
+      "2 Tbsp cornstarch",
+      "1 pinch each salt and pepper",
+      "1 lb boneless skinless chicken thighs",
+      "2 Tbsp cooking oil",
+      "SAUCE:",
+      "1/4 cup soy sauce",
+      "2 Tbsp water",
+      "1 Tbsp toasted sesame oil",
+      "3 Tbsp brown sugar",
+      "1 Tbsp rice vinegar",
+      "1 tsp grated fresh ginger",
+      "2 cloves garlic, minced",
+      "1 Tbsp sesame seeds",
+      "1/2 Tbsp cornstarch",
+      "FOR SERVING:",
+      "4 cups cooked jasmine rice",
+      "2 whole green onions",
+      "FAMILY NOTE: Add Broccoli! 🥦"
+    ],
+    instructions: [
+      "First, prepare the sauce: In a small bowl stir together the soy sauce, water, sesame oil, brown sugar, rice vinegar, fresh ginger, minced garlic, cornstarch, and sesame seeds. Set the sauce aside.",
+      "In a large bowl, whisk together the egg, 2 Tbsp cornstarch, and a pinch of salt and pepper. Trim any excess fat from the chicken thighs, then cut them into small 1 inch pieces. Toss the chicken in the egg and cornstarch mixture.",
+      "Add the cooking oil to a large skillet and heat over medium flame. Wait until the skillet is very hot, then swirl the skillet to make sure the oil covers the entire surface. Add the batter coated chicken and spread it out into a single layer over the surface of the skillet.",
+      "Allow the chicken pieces to cook, undisturbed, until golden brown on the bottom. Then carefully flip the chicken pieces into smaller clumps as you flip. Continue to cook until chicken is cooked through.",
+      "Pour the prepared sauce over the chicken. Stir and cook until the sauce has thickened and coats the chicken.",
+      "Serve over jasmine rice, garnish with green onions and extra sesame seeds. Add steamed broccoli!"
+    ],
+    notes: "4.51 from 379 votes. Total cost: $5.74 recipe / $1.44 serving. Source: Budget Bytes. Family note: Add broccoli!"
+  },
+  {
+    id: 21,
+    title: "Easy Shawarma-Inspired Sheet Pan Chicken",
+    category: "Mediterranean",
+    emoji: "🫓",
+    tags: ["chicken", "quick", "kid-friendly"],
+    servings: 4,
+    prepTime: "5 min",
+    cookTime: "25 min",
+    totalTime: "30 min + 4 hr marinating",
+    calories: 312,
+    nutrition: null,
+    costPerMeal: null,
+    ingredients: [
+      "2 lbs chicken breast, cubed",
+      "1 onion, sliced",
+      "1 tbsp olive oil",
+      "2 tsp cumin",
+      "1/2 tsp cinnamon",
+      "1/2 tsp allspice",
+      "1 tsp coriander",
+      "1/2 tsp turmeric",
+      "1 tsp garlic powder",
+      "1 tsp onion powder",
+      "1 tsp dried oregano",
+      "1 tsp paprika",
+      "1 tsp kosher salt"
+    ],
+    instructions: [
+      "Cube the chicken and slice the onion.",
+      "Mix together all the spices: cumin, cinnamon, allspice, coriander, turmeric, garlic powder, onion powder, oregano, paprika, and kosher salt.",
+      "Toss chicken and onion with olive oil and the spice mixture until well coated.",
+      "Marinate in the refrigerator for at least 4 hours (or overnight) for best flavor.",
+      "Preheat oven to 425°F and line a sheet pan with parchment paper.",
+      "Spread chicken and onions on the sheet pan in a single layer.",
+      "Roast at high temperature for 25 minutes until cooked through and slightly charred at the edges.",
+      "Serve in a bowl alongside rice, or in a pita with yogurt sauce."
+    ],
+    notes: "Author: Steph. Course: Dinner. 312 kcal. Keyword: chicken breast, fakeout takeout, shawarma. The high temp roasting maintains juiciness."
+  },
+  {
+    id: 22,
+    title: "Garlic Butter Chicken Bites with Lemon Asparagus",
+    category: "American",
+    emoji: "🍋",
+    tags: ["chicken", "quick", "kid-friendly"],
+    servings: 4,
+    prepTime: "10 min",
+    cookTime: "20 min",
+    totalTime: "30 min",
+    calories: null,
+    nutrition: null,
+    costPerMeal: null,
+    ingredients: [
+      "3 boneless skinless chicken breasts, cut into bite-sized chunks",
+      "2 bunches asparagus, rinsed and trimmed (family note: Don't cut up asparagus)",
+      "1/2 cup butter, softened",
+      "1 teaspoon olive oil",
+      "2 teaspoons minced garlic",
+      "1 tablespoon Italian seasoning or Herbes de Provence",
+      "1 tablespoon hot sauce, optional (we used Sriracha)",
+      "1/2 cup (125ml) low-sodium chicken broth",
+      "Juice of 1/2 lemon",
+      "Crushed red chili pepper flakes, optional",
+      "Slices of lemon, for garnish",
+      "CHICKEN SEASONING: 1 teaspoon salt",
+      "1 teaspoon freshly cracked black pepper",
+      "2 teaspoons onion powder"
+    ],
+    instructions: [
+      "Season chicken pieces with salt, pepper, and onion powder.",
+      "Heat olive oil in a large skillet over medium-high heat. Add the seasoned chicken bites and cook until golden and cooked through, about 8-10 minutes. Remove and set aside.",
+      "In the same skillet, melt butter over medium heat. Add garlic and cook 1 minute until fragrant.",
+      "Add Italian seasoning, hot sauce if using, and chicken broth. Stir to combine.",
+      "Add asparagus to the skillet (leave whole — don't cut up!). Cook 4-5 minutes until tender-crisp.",
+      "Return chicken to the pan, squeeze lemon juice over everything, and toss to combine.",
+      "Garnish with lemon slices and red pepper flakes. Serve immediately."
+    ],
+    notes: "Source: Eatwell101.com by Christina Cherrier (Jan 7, 2020). Keto-friendly, one-pan dinner ready in under 30 minutes. Family note: Don't cut up the asparagus."
+  },
+  {
+    id: 23,
+    title: "Greek Chicken Sheet Pan Dinner with Green Beans and Feta",
+    category: "Mediterranean",
+    emoji: "🫒",
+    tags: ["chicken", "kid-friendly"],
+    servings: 4,
+    prepTime: null,
+    cookTime: null,
+    totalTime: null,
+    calories: null,
+    nutrition: null,
+    costPerMeal: null,
+    ingredients: [
+      "1 pound baby Dutch yellow potatoes",
+      "1 pound green beans",
+      "1 (15-ounce) can petite diced tomatoes",
+      "2 pounds boneless, skinless chicken breasts",
+      "2 lemons (1 1/2 juiced, and 1 sliced)",
+      "8 cloves garlic (4 minced, and 4 sliced)",
+      "4 ounces feta cheese (sheep or goat's milk preferred)",
+      "1 large onion",
+      "2 teaspoons salt and pepper",
+      "2 tablespoons fresh oregano (or 1 1/2 teaspoons dried)",
+      "2 tablespoons fresh parsley (plus more for garnish)",
+      "12 pitted Kalamata olives"
+    ],
+    instructions: [
+      "Preheat oven to 450 degrees.",
+      "Cut each chicken breast into 4-5 even-sized strips.",
+      "In a large bowl add the chicken pieces, lemon juice from one whole lemon, 4 minced garlic cloves, 1 teaspoon salt, pepper, and paprika, and 2 tablespoons olive oil. Mix together well and set bowl aside while you prepare the veggies.",
+      "Rinse beans, snip off the end with the hard nub/stem, and place them in another large bowl. The other end should have a dainty little tail that is soft and thin and doesn't need to be removed.",
+      "Chop one large yellow onion and add to the beans.",
+      "Rinse (and scrub if needed) the baby potatoes and add to the veggie bowl.",
+      "Stir in one 15-ounce can of petite diced tomatoes, juice from half a lemon, oregano, 1 teaspoon of salt and pepper, and 2 tablespoons olive oil. Pour the mixture onto a large baking sheet, add the chicken pieces (spaced evenly throughout the pan), some lemon slices, 4 thinly sliced garlic cloves, about a dozen pitted Kalamata olives, and roast at 450 degrees for 20 minutes.",
+      "Pull the pan out from the oven but don't remove. Crumble 4 ounces of feta cheese and sprinkle onto the sheet pan and continue to cook for 5 more minutes, or until the chicken reads 165 degrees with a meat thermometer.",
+      "Serve while it's hot and garnish with chopped parsley."
+    ],
+    notes: "Sheet pan dinner — everything cooks together. Roast at 450°F for a total of 25 minutes. The feta goes on in the last 5 minutes."
+  },
+  {
+    id: 24,
+    title: "Italian Sheet Pan Chicken Breast",
+    category: "Italian",
+    emoji: "🍗",
+    tags: ["chicken", "italian", "quick", "kid-friendly"],
+    servings: 6,
+    prepTime: "20 min",
+    cookTime: "20 min",
+    totalTime: "40 min",
+    calories: null,
+    nutrition: null,
+    costPerMeal: null,
+    ingredients: [
+      "1 1/2 tablespoons Italian seasoning",
+      "1/4 cup extra virgin olive oil",
+      "3 garlic cloves minced",
+      "1 teaspoon paprika",
+      "1/2 teaspoon kosher salt",
+      "1/4 teaspoon ground black pepper",
+      "1 pound boneless skinless chicken breast (from about 2 medium chicken breasts)",
+      "4 cups broccoli florets from 2 heads of broccoli",
+      "1 medium zucchini sliced into half moons",
+      "2 red bell pepper cut into 1-inch pieces",
+      "1 small yellow onion cut into 1-inch pieces",
+      "Optional garnish: chopped parsley and grated Parmigiano Reggiano cheese",
+      "FAMILY NOTE: Jude Sauce"
+    ],
+    instructions: [
+      "Make the dressing: Preheat the oven to 400°F (200°C). In a small bowl, stir together the olive oil, Italian seasoning, garlic, paprika, salt, and black pepper. Set aside.",
+      "Season the ingredients: Add the chicken, broccoli, zucchini, bell pepper, and onion to a large mixing bowl. Drizzle the dressing on top, then toss to fully coat.",
+      "Place on a sheet pan: Spread the seasoned ingredients out onto a sheet pan.",
+      "Bake in the oven for 20 to 25 minutes, or until the chicken is cooked through, and the vegetables are lightly roasted.",
+      "If you'd like, garnish with freshly chopped parsley and grated Parmigiano Reggiano cheese before serving."
+    ],
+    notes: "Author: Lisa Bryan. 5 from 19 votes. Cuisine: Italian. Great for meal prep — stays fresh in fridge 3-4 days. Family note: Jude Sauce."
+  },
+  {
+    id: 25,
+    title: "Lemon-Rosemary-Garlic Chicken and Potatoes",
+    category: "American",
+    emoji: "🍋",
+    tags: ["chicken", "kid-friendly"],
+    servings: 6,
+    prepTime: null,
+    cookTime: null,
+    totalTime: "1 hr 5 min",
+    calories: null,
+    nutrition: null,
+    costPerMeal: null,
+    ingredients: [
+      "1/3 cup olive oil",
+      "1/4 cup fresh lemon juice",
+      "1 (3.5-oz.) jar capers, drained",
+      "2 lemons, sliced",
+      "10 garlic cloves, smashed",
+      "3 Tbsp. fresh rosemary leaves",
+      "2 tsp. kosher salt",
+      "1 tsp. freshly ground black pepper",
+      "3 Tbsp. olive oil",
+      "6 chicken legs (about 1 1/2 lb.)",
+      "4 skin-on, bone-in chicken thighs (about 2 1/2 lb.)",
+      "2 lbs. small red potatoes",
+      "Crusty French bread for serving"
+    ],
+    instructions: [
+      "Make lemon mixture: Combine olive oil, fresh lemon juice, capers, lemon slices, smashed garlic cloves, fresh rosemary leaves, kosher salt, and black pepper. Stir well.",
+      "Marinate chicken: Place chicken pieces in the lemon mixture and toss to coat. Marinate in the refrigerator for at least 30 minutes or up to overnight.",
+      "Preheat oven and prep potatoes: Preheat oven to 425°F. Halve or quarter the small red potatoes and place in a large roasting pan.",
+      "Arrange chicken over potatoes and pour the marinade (including lemon slices, capers, and garlic) over everything.",
+      "Roast for 45-55 minutes until chicken is golden and potatoes are tender, basting occasionally.",
+      "Serve with crusty French bread to soak up the juices."
+    ],
+    notes: "Source: Southern Living Test Kitchen (updated Nov 12, 2023). Family note: 'Check' written on recipe. Winner any way you plate it!"
+  },
+  {
+    id: 26,
+    title: "Marry Me Chicken",
+    category: "American",
+    emoji: "💍",
+    tags: ["chicken", "kid-friendly"],
+    servings: 4,
+    prepTime: "10 min",
+    cookTime: "25 min",
+    totalTime: "35 min",
+    calories: null,
+    nutrition: null,
+    costPerMeal: null,
+    ingredients: [
+      "2 large chicken breasts, boneless and skinless",
+      "1/2 cup all-purpose flour",
+      "1/2 teaspoon salt",
+      "1/2 teaspoon pepper",
+      "1/2 teaspoon garlic powder",
+      "1/2 teaspoon paprika",
+      "2 tablespoons butter",
+      "2 tablespoons olive oil",
+      "3 cloves garlic, minced",
+      "1 cup chicken broth",
+      "1 cup heavy cream",
+      "1/2 cup sun-dried tomatoes, chopped",
+      "1 teaspoon red pepper flakes",
+      "1 teaspoon dried thyme or Italian seasoning",
+      "1/2 cup grated Parmesan cheese",
+      "Fresh basil for garnish"
+    ],
+    instructions: [
+      "Slice chicken breasts in half horizontally to create 4 thin cutlets. Season with salt, pepper, garlic powder, and paprika, then dredge lightly in flour.",
+      "Heat butter and olive oil in a large oven-safe skillet over medium-high heat. Sear chicken 3-4 minutes per side until golden. Remove and set aside.",
+      "In the same pan, sauté garlic for 1 minute. Add chicken broth and scrape up any browned bits.",
+      "Add heavy cream, sun-dried tomatoes, red pepper flakes, and thyme. Stir to combine and bring to a simmer.",
+      "Stir in Parmesan cheese until melted into the sauce.",
+      "Return chicken to the pan, spoon sauce over top, and transfer to oven preheated to 375°F.",
+      "Bake for 15-18 minutes until chicken is cooked through and sauce is bubbly.",
+      "Garnish with fresh basil. Serve with pasta, rice, or crusty bread."
+    ],
+    notes: "Author: Christi Johnstone. Gorgeous cream sauce — one of the best chicken meals you'll ever eat. 4 stars."
+  },
+  {
+    id: 27,
+    title: "Mediterranean Chicken Bake",
+    category: "Mediterranean",
+    emoji: "🫒",
+    tags: ["chicken", "quick", "kid-friendly"],
+    servings: 4,
+    prepTime: "12 min",
+    cookTime: "20 min",
+    totalTime: "30 min",
+    calories: null,
+    nutrition: null,
+    costPerMeal: null,
+    ingredients: [
+      "20 oz boneless skinless chicken breast (pound thin or use thin-sliced breasts)",
+      "Salt and pepper to taste",
+      "1 tsp Italian seasoning",
+      "14 oz quartered artichoke hearts, drained and chopped",
+      "1 large zucchini, sliced and quartered",
+      "1 pint cherry tomatoes, halved",
+      "2-3 garlic cloves, pressed or minced",
+      "1/4 cup olive oil",
+      "2 tbsp balsamic vinegar",
+      "1/2 tsp salt",
+      "1/4 cup feta cheese, crumbled"
+    ],
+    instructions: [
+      "Preheat oven to 350°F.",
+      "Place chicken in a large baking dish or sheet pan. Line with foil if desired. Season with salt, pepper, and Italian seasoning.",
+      "Layer tomatoes, artichokes and zucchini on top of and surrounding the chicken. Concentrate more of the artichoke on top of the chicken so the flavor sinks in. Spread ingredients out so they are mostly in a single layer.",
+      "Whisk olive oil, balsamic vinegar, and garlic together and evenly pour it over each piece of chicken and the veggies.",
+      "Bake for about 20 minutes or until chicken is no longer pink and internal temperature reaches 165°F.",
+      "Top with feta cheese before serving and enjoy!"
+    ],
+    notes: "Easy one-pan recipe — 12 mins prep, 20 mins cook. Serves 4."
+  },
+  {
+    id: 28,
+    title: "Mississippi Chicken",
+    category: "American",
+    emoji: "🍗",
+    tags: ["chicken", "kid-friendly"],
+    servings: 4,
+    prepTime: "5 min",
+    cookTime: "2 hr",
+    totalTime: "2 hr 5 min",
+    calories: null,
+    nutrition: null,
+    costPerMeal: null,
+    ingredients: [
+      "1 tablespoon olive oil",
+      "2 pounds skin-on chicken breast (family note: crossed out 'thighs' and written 'Breast')",
+      "1 packet of ranch seasoning",
+      "1 packet of au jus gravy",
+      "1/4 cup pepperoncini juice",
+      "1/2 cup water",
+      "1 stick (1/2 cup) butter",
+      "10 whole pepperoncinis",
+      "Kosher salt"
+    ],
+    instructions: [
+      "Heat olive oil in an oven-safe pan or Dutch oven over medium heat. Season chicken with kosher salt and sear on both sides until lightly browned.",
+      "Place chicken in a large baking dish (or leave in Dutch oven). Sprinkle ranch seasoning and au jus gravy packet over the chicken.",
+      "Add pepperoncini juice and water. Place whole pepperoncinis around the chicken. Place butter on top.",
+      "Cover tightly and bake at 350°F for 2 hours, or use slow cooker method: cook on low for 6 hours.",
+      "The chicken will be incredibly tender. Shred or serve whole with the pan juices spooned over the top."
+    ],
+    notes: "Source: Midwest Foodie (Kylie). Method: Stove Top + Oven. Family mod: use chicken breast instead of thighs."
+  },
+  {
+    id: 29,
+    title: "One Pot Chicken and Rice with Black Pepper Sauce",
+    category: "Asian",
+    emoji: "🍚",
+    tags: ["chicken", "quick", "kid-friendly"],
+    servings: 4,
+    prepTime: "5 min",
+    cookTime: "30 min",
+    totalTime: "35 min",
+    calories: 726,
+    nutrition: null,
+    costPerMeal: null,
+    ingredients: [
+      "6 Chicken Thighs",
+      "1.5 cup white rice, uncooked",
+      "2 Shallots, chopped",
+      "1.5 tbsp Garlic, minced",
+      "1 teaspoon Paprika",
+      "0.5 teaspoon Cumin",
+      "1.5 tsp Salt",
+      "BLACK PEPPER SAUCE: 3 tbsp soy sauce",
+      "1 tbsp oyster sauce",
+      "1 tsp dark soy sauce",
+      "1 tbsp brown sugar",
+      "1 tsp black pepper",
+      "1.5 cups chicken broth"
+    ],
+    instructions: [
+      "Mix together the black pepper sauce ingredients: soy sauce, oyster sauce, dark soy sauce, brown sugar, black pepper, and chicken broth. Set aside.",
+      "Season chicken thighs with paprika, cumin, and salt.",
+      "Heat oil in a large pot or deep skillet over medium-high heat. Sear chicken thighs skin-side down for 4-5 minutes until golden. Flip and cook 2 more minutes. Remove and set aside.",
+      "In the same pot, sauté shallots and garlic until softened, about 2-3 minutes.",
+      "Add uncooked rice and stir to coat with the oils. Pour in the black pepper sauce mixture.",
+      "Nestle the chicken thighs on top of the rice. Bring to a boil, then reduce heat to low, cover and simmer for 20-25 minutes until rice is cooked and chicken is done.",
+      "Serve from the pot — the rice absorbs all the incredible umami flavors!"
+    ],
+    notes: "5 from 14 votes. 726 kcal. Cuisine: American, Asian, Chinese, Taiwanese. One-pot dinner ready in 35 minutes with incredible umami black pepper sauce."
+  },
+  {
+    id: 30,
+    title: "One Pan Mexican Chicken and Rice",
+    category: "Mexican",
+    emoji: "🥘",
+    tags: ["chicken", "mexican", "quick", "kid-friendly"],
+    servings: 5,
+    prepTime: "10 min",
+    cookTime: "15 min",
+    totalTime: "25 min",
+    calories: null,
+    nutrition: null,
+    costPerMeal: null,
+    ingredients: [
+      "3 tablespoons extra virgin olive oil",
+      "1/2 white onion, diced finely",
+      "1 pound boneless skinless chicken breasts, cut into bite-sized pieces",
+      "1 teaspoon of kosher salt and freshly ground pepper to taste",
+      "2 cloves of garlic, minced",
+      "1 cup uncooked long grain white rice",
+      "1 (10 oz) can Old El Paso red enchilada sauce",
+      "1 (10 oz) can diced tomatoes and green chilies, undrained",
+      "1 cup water",
+      "1/2 teaspoon ground cumin",
+      "1 cup shredded cheddar cheese or Mexican-blend cheese",
+      "Optional Toppings: sour cream, tomatoes, diced avocado, cilantro"
+    ],
+    instructions: [
+      "In a large skillet (about 12-inch) or pan, sauté onions in two tablespoons of olive oil over medium heat. Season chicken with salt and pepper.",
+      "Once onions soften, increase the heat to medium high and add chicken to the pan. Brown the chicken pieces and add the garlic. Cook for about 1 more minute.",
+      "Push chicken to one side of the pan and add additional tablespoon of olive oil to other side.",
+      "Add the uncooked rice in the olive oil and sauté it for a couple of minutes.",
+      "Add enchilada sauce, diced tomatoes and green chilies (undrained), water, and cumin. Stir everything together.",
+      "Bring to a boil, then reduce heat to low. Cover and simmer for 15 minutes until rice is cooked and liquid is absorbed.",
+      "Sprinkle cheese on top, cover for 2 minutes until melted. Serve with desired toppings."
+    ],
+    notes: "Yield: 4-6. Quick 25-minute one pan dinner with enchilada sauce, hello green chiles, rice, and all the toppings!"
+  },
+  {
+    id: 31,
+    title: "One-Pot Lemon-Pepper Chicken Pasta",
+    category: "Italian",
+    emoji: "🍋",
+    tags: ["chicken", "italian", "quick"],
+    servings: 6,
+    prepTime: "45 min",
+    cookTime: null,
+    totalTime: "50 min",
+    calories: null,
+    nutrition: null,
+    costPerMeal: null,
+    ingredients: [
+      "1 tablespoon olive oil",
+      "1 lb boneless skinless chicken breasts, cut into bite-size pieces (16 oz)",
+      "1 teaspoon lemon pepper",
+      "1/2 teaspoon salt",
+      "1/4 teaspoon black pepper",
+      "1 tablespoon finely chopped garlic",
+      "1 carton (32 oz) Progresso chicken broth",
+      "8 oz spaghetti pasta, broken in half (from 16-oz box)",
+      "1/2 cup shredded Parmesan cheese",
+      "2 tablespoons butter",
+      "1 tablespoon lemon juice and 2 teaspoons grated lemon peel from 1 large lemon",
+      "2 bags (5 oz each) baby spinach"
+    ],
+    instructions: [
+      "In 5- to 6-quart Dutch oven, heat olive oil over medium-high heat. Season chicken with lemon pepper, salt and black pepper. Cook chicken in oil 5 to 7 minutes, stirring occasionally, until chicken is no longer pink. Remove chicken to plate; cover and keep warm.",
+      "Add garlic to Dutch oven; cook 30 to 60 seconds, stirring constantly, until fragrant and lightly browned. Add chicken broth and spaghetti; heat to boiling. Reduce heat to medium; simmer uncovered 13 to 15 minutes, stirring occasionally, until most of liquid is absorbed and pasta is al dente.",
+      "Stir in 1/4 cup of the Parmesan, the butter, lemon juice, lemon peel and cooked chicken. Remove from heat. Gradually add spinach; stir just until starting to wilt. Let stand 5 minutes before serving. Serve warm with remaining 1/4 cup shredded Parmesan cheese."
+    ],
+    notes: "Betty Crocker. 4 stars. One pot — chicken broth is the cooking liquid for the pasta so everything goes in together."
+  },
+  {
+    id: 32,
+    title: "Parmesan Crusted Chicken Sheet Pan Dinner",
+    category: "American",
+    emoji: "🧀",
+    tags: ["chicken", "kid-friendly"],
+    servings: 4,
+    prepTime: "15 min",
+    cookTime: "40 min",
+    totalTime: "1 hr",
+    calories: null,
+    nutrition: null,
+    costPerMeal: null,
+    ingredients: [
+      "FOR THE CHICKEN:",
+      "1 1/2 lb chicken breast (about 3-4 pieces), approx. 1 inch thick",
+      "2 T olive oil",
+      "2 garlic cloves, minced",
+      "1/3 c grated parmesan",
+      "1/3 c breadcrumbs (Italian or plain — can add 1 tsp Italian seasoning to plain breadcrumbs)",
+      "1/2 tsp cracked pepper",
+      "1/2 - 3/4 tsp sea salt",
+      "FOR THE POTATOES:",
+      "2 lb red potatoes, cut into bite-sized pieces (if small quartered, larger potatoes cut into 6ths or 8ths)",
+      "1 - 2 garlic cloves, minced",
+      "2 T olive oil",
+      "2 T grated parmesan",
+      "Salt and pepper to taste",
+      "FOR THE GREEN BEANS:",
+      "1 lb fresh green beans, ends trimmed",
+      "1 T olive oil",
+      "1 garlic clove, minced",
+      "1 T parmesan (optional)",
+      "Salt and pepper to taste"
+    ],
+    instructions: [
+      "Preheat oven to 425°F. Line a sheet pan with parchment for easier cleanup. In a medium bowl, toss all ingredients for potatoes together well to evenly coat. Spread the potatoes on one side of the pan.",
+      "Roast potatoes for 15 minutes while you prep the chicken.",
+      "Mix together olive oil, garlic, parmesan, breadcrumbs, pepper, and salt for the chicken coating. Press coating onto chicken breasts.",
+      "Add chicken to the sheet pan alongside the potatoes. Roast for another 15 minutes.",
+      "Toss green beans with olive oil, garlic, parmesan, salt and pepper. Add to the pan and roast for final 10 minutes until chicken is cooked through and green beans are tender.",
+      "Serve immediately."
+    ],
+    notes: "4.99 from 161 votes. Author: Lorie Yarro. Everything cooks on one pan — potatoes go in first, then chicken, then beans in stages."
+  },
+  {
+    id: 33,
+    title: "Perfect Hibachi Chicken (Benihana Copycat)",
+    category: "Asian",
+    emoji: "🍱",
+    tags: ["chicken", "quick", "kid-friendly"],
+    servings: 4,
+    prepTime: "20 min",
+    cookTime: "30 min",
+    totalTime: "50 min",
+    calories: 499,
+    nutrition: null,
+    costPerMeal: null,
+    ingredients: [
+      "HIBACHI CHICKEN:",
+      "1 lb chicken breasts, diced",
+      "1 tbsp sesame oil",
+      "2 tbsp soy sauce",
+      "2 tbsp hoisin sauce",
+      "4 cloves garlic, minced",
+      "1 tsp fresh minced ginger",
+      "MUSTARD SAUCE (family note: crossed out — skip it):",
+      "1/2 cup light mayo",
+      "1 tbsp soy sauce",
+      "1 tbsp rice vinegar",
+      "SAUTÉED VEGETABLES:",
+      "1 tbsp olive oil",
+      "1 carrot, thinly sliced",
+      "1 cup mushrooms, sliced in half",
+      "1 yellow onion, chopped",
+      "1 zucchini, chopped",
+      "1 tbsp soy sauce, plus salt & pepper to taste",
+      "FRIED RICE:",
+      "2 cups cooked white rice",
+      "2 tbsp butter",
+      "4 cloves garlic, minced",
+      "3 tbsp soy sauce"
+    ],
+    instructions: [
+      "For the fried rice: Heat a large skillet or wok over high heat. Add butter and garlic, cook 30 seconds. Add cooked rice and soy sauce, stir-fry 3-4 minutes until rice is lightly crispy.",
+      "For the hibachi chicken: In a hot skillet with sesame oil, cook diced chicken until browned. Add soy sauce, hoisin, garlic, and ginger. Cook until chicken is cooked through and glazed.",
+      "For the vegetables: In a separate pan with olive oil, sauté carrot, mushrooms, onion, and zucchini over high heat. Add soy sauce, salt and pepper. Cook until tender-crisp with some char.",
+      "Serve chicken over fried rice alongside the sautéed vegetables."
+    ],
+    notes: "Author: Taylor Stinson. 4.89 from 335 votes. 499 kcal. Cuisine: Asian, Japanese. Family note: skip the mustard sauce."
+  },
+  {
+    id: 34,
+    title: "PF Chang's Orange Chicken",
+    category: "Asian",
+    emoji: "🍊",
+    tags: ["chicken", "quick", "kid-friendly"],
+    servings: 6,
+    prepTime: "30 min",
+    cookTime: "20 min",
+    totalTime: "50 min",
+    calories: 269,
+    nutrition: null,
+    costPerMeal: null,
+    ingredients: [
+      "CHICKEN:",
+      "1 pound boneless skinless chicken breasts",
+      "1 cup orange juice",
+      "2 tablespoons canola oil for frying",
+      "1/4 cup cornstarch",
+      "ORANGE CHICKEN SAUCE:",
+      "1/3 cup chili garlic sauce",
+      "2 tablespoons tomato paste",
+      "2 tablespoons hot chile oil",
+      "2 tablespoons soy sauce",
+      "2 tablespoons mirin",
+      "5 tablespoons orange juice (juice from 1 orange)",
+      "1 orange peel, sliced into thin strips",
+      "4 garlic cloves, minced",
+      "1 tablespoon sugar",
+      "1 teaspoon cornstarch",
+      "1 teaspoon water",
+      "GARNISH:",
+      "3 tablespoons chopped scallions",
+      "2 teaspoons sesame seeds",
+      "1/4 cup diced oranges"
+    ],
+    instructions: [
+      "Cut chicken into bite-sized pieces and place in a bowl.",
+      "Add orange juice to the chicken and marinate for 15-20 minutes.",
+      "Drain chicken and toss with cornstarch to coat.",
+      "Heat canola oil in a skillet over medium-high heat. Fry chicken until golden and cooked through. Remove and set aside.",
+      "In the same pan, combine all sauce ingredients: chili garlic sauce, tomato paste, chile oil, soy sauce, mirin, orange juice, orange peel strips, and garlic. Stir and bring to a simmer.",
+      "Mix cornstarch and water together, then stir into the sauce to thicken.",
+      "Add fried chicken to the sauce and toss to coat.",
+      "Garnish with scallions, sesame seeds, and diced oranges. Serve over rice."
+    ],
+    notes: "Author: Stephanie Manley. 5 from 2 votes. 269 kcal. Copycat PF Chang's Orange Chicken — make it at home!"
+  },
+  {
+    id: 35,
+    title: "Sheet Pan Chicken Fajita Rice Bowls",
+    category: "Mexican",
+    emoji: "🌶️",
+    tags: ["chicken", "mexican", "quick", "kid-friendly"],
+    servings: 4,
+    prepTime: "10 min",
+    cookTime: "35 min",
+    totalTime: "45 min",
+    calories: null,
+    nutrition: null,
+    costPerMeal: null,
+    ingredients: [
+      "185 grams (1 cup) uncooked brown rice",
+      "SEASONING: 2 teaspoons chili powder",
+      "1 teaspoon cumin",
+      "1 teaspoon paprika",
+      "1 teaspoon salt",
+      "1/2 teaspoon coriander",
+      "1/2 teaspoon onion powder",
+      "1/2 teaspoon garlic powder",
+      "CHICKEN FAJITA:",
+      "450 grams (1 lb) boneless skinless chicken breasts, sliced into 1/4-inch thick strips",
+      "3 bell peppers, seeds removed, cored and sliced into 1/4-inch thick strips",
+      "1 medium onion, thinly sliced",
+      "2 tablespoons extra virgin olive oil",
+      "TOPPINGS (optional): dollop of sour cream, avocado diced",
+      "GARNISH (optional): lime wedges, fresh cilantro finely chopped"
+    ],
+    instructions: [
+      "Cook the rice according to package instructions (about 35/40 minutes). Preheat oven to 200°C (400°F). Lightly spray a large rimmed baking sheet with cooking spray.",
+      "Prepare the seasoning by stirring all the ingredients in a small bowl until well combined. Set aside.",
+      "Chicken Fajita: Spread the peppers and onion on a baking sheet, top with the chicken strips, then sprinkle with seasoning, and drizzle with olive oil.",
+      "Toss until everything is coated and spread in an even layer, then bake in the preheated oven, stirring half way through, until the vegetables are cooked and the chicken is golden brown (about 20 minutes).",
+      "Serve the chicken fajita mixture over brown rice bowls, topped with sour cream, avocado, lime wedges, and cilantro."
+    ],
+    notes: "Author: As Easy As Apple Pie. 5 from 2 votes. Quick, simple and mouthwatering — makes great leftovers!"
+  },
+  {
+    id: 36,
+    title: "Sheet Pan Chicken Fried Rice",
+    category: "Asian",
+    emoji: "🍳",
+    tags: ["chicken", "quick", "kid-friendly"],
+    servings: 6,
+    prepTime: "10 min",
+    cookTime: "35 min",
+    totalTime: "45 min",
+    calories: null,
+    nutrition: null,
+    costPerMeal: null,
+    ingredients: [
+      "2 tablespoons sesame oil",
+      "3 cups cooked long grain white rice",
+      "1 pound boneless skinless chicken breasts, diced",
+      "1/2 cup diced onion",
+      "1/2 cup carrot, diced or cut in rounds",
+      "2 cloves garlic, minced",
+      "1/4 cup soy sauce",
+      "2 tablespoons rice wine vinegar",
+      "2 large eggs, beaten",
+      "1/2 cup frozen peas",
+      "Chopped green onion, for garnishing",
+      "Sriracha sauce, for serving"
+    ],
+    instructions: [
+      "Preheat the oven to 400°F and coat a 16x12-inch rimmed baking sheet pan with 2 tablespoons sesame oil.",
+      "Spread the potatoes (rice) on the pan and add the chicken, onion, carrot, and garlic. Drizzle with soy sauce and rice wine vinegar, toss to coat.",
+      "Bake for 20-25 minutes, stirring halfway through, until chicken is cooked through.",
+      "Push everything to the sides and pour beaten eggs into the center of the pan. Stir into the rice mixture as they cook.",
+      "Add frozen peas and return to oven for 5 more minutes.",
+      "Garnish with green onions and serve with sriracha."
+    ],
+    notes: "Author: The BakerMama. 4 stars. Yield: 6 servings. The sheet pan method gives that crunchy fried rice texture everyone loves!"
+  },
+  {
+    id: 37,
+    title: "Sheet Pan Spiced Chicken and Carrots with Lemon Yogurt Sauce",
+    category: "Mediterranean",
+    emoji: "🥕",
+    tags: ["chicken", "quick", "kid-friendly"],
+    servings: 4,
+    prepTime: "15 min",
+    cookTime: "25 min",
+    totalTime: "40 min",
+    calories: null,
+    nutrition: null,
+    costPerMeal: null,
+    ingredients: [
+      "FOR THE CARROTS AND CHICKEN:",
+      "2 teaspoons kosher salt",
+      "2 teaspoon garlic powder",
+      "1 teaspoon dried oregano",
+      "1 teaspoon ground black pepper",
+      "2 teaspoon smoked paprika",
+      "4 tablespoons olive oil, divided",
+      "1 1/2 pounds chicken breast",
+      "1 pound carrots, peeled and cut into 1/4-inch slices (about 3 large carrots)",
+      "1 lemon, halved",
+      "FOR THE YOGURT SAUCE:",
+      "5 ounces plain Greek yogurt (sub dairy-free as needed)",
+      "Juice of 1/2 lemon (roasted from the sheet pan)",
+      "1/2 teaspoon kosher salt",
+      "1/2 teaspoon garlic powder",
+      "1/4 cup fresh chopped cilantro",
+      "1/2 teaspoon ground black pepper",
+      "FOR SERVING:",
+      "1 cup dry basmati or jasmine rice"
+    ],
+    instructions: [
+      "Preheat the oven to 400°F and line a large sheet pan with parchment paper.",
+      "Prepare the carrots: Combine the spices (salt, garlic powder, oregano, black pepper, smoked paprika) and oregano in a bowl.",
+      "Toss carrots with 2 tablespoons olive oil and half the spice mixture. Spread on one side of the sheet pan.",
+      "Coat chicken breasts with remaining 2 tablespoons olive oil and remaining spice mixture. Place on the other side of the pan. Add lemon halves cut-side down.",
+      "Roast for 25 minutes until chicken is cooked through and carrots are tender.",
+      "While everything roasts, cook rice according to package directions.",
+      "Make the yogurt sauce: Squeeze the roasted lemon halves into Greek yogurt. Add salt, garlic powder, cilantro, and black pepper. Stir to combine.",
+      "Slice chicken and serve over rice with carrots. Drizzle generously with lemon yogurt sauce."
+    ],
+    notes: "Recipe by Jenn Lueke. Prep: 15 min, Cook: 25 min. 4 servings. The roasted lemon squeezed into the yogurt sauce is the secret!"
+  },
+  {
+    id: 38,
+    title: "Skinny Slow Cooker Kung Pao Chicken",
+    category: "Asian",
+    emoji: "🌶️",
+    tags: ["chicken", "kid-friendly"],
+    servings: 6,
+    prepTime: "15 min",
+    cookTime: "3 hr 10 min",
+    totalTime: "3 hr 25 min",
+    calories: null,
+    nutrition: null,
+    costPerMeal: null,
+    ingredients: [
+      "1 - 1 1/4 lbs boneless skinless chicken breasts, cut into bite-sized chunks",
+      "1/4 tsp black pepper",
+      "1/8 tsp salt",
+      "3-4 tablespoons olive oil",
+      "4-6 dried red chili peppers to taste (found in International section or Asian supermarkets)",
+      "1/2 cup low-sodium soy sauce",
+      "1/2 cup water",
+      "3 Tablespoons honey",
+      "FAMILY NOTE (sauce): crossed out 'Hoisin sauce', written '1 tbsp Spicy Miso, 1 tbsp Chili Garlic Sauce'",
+      "2/3 cup roasted cashews or roasted peanuts",
+      "1 red bell pepper, chopped into bite-sized pieces",
+      "1 medium zucchini, chopped into halves"
+    ],
+    instructions: [
+      "Season chicken with salt and pepper.",
+      "Heat olive oil in a skillet over medium-high heat. Brown chicken pieces for 2-3 minutes per side (doesn't need to be fully cooked). Transfer to slow cooker.",
+      "Add dried red chili peppers to the slow cooker.",
+      "Whisk together soy sauce, water, honey, and your sauce choice (family note: spicy miso + chili garlic sauce). Pour over chicken.",
+      "Cook on HIGH for 2-3 hours or LOW for 4-5 hours.",
+      "About 30 minutes before serving, add bell pepper and zucchini to the slow cooker.",
+      "Stir in cashews or peanuts just before serving.",
+      "Serve over rice."
+    ],
+    notes: "Author: Alyssa Rivers. 5 from 7 votes. Family mod: replace hoisin sauce with 1 tbsp spicy miso + 1 tbsp chili garlic sauce."
+  },
+  {
+    id: 39,
+    title: "Slow Cooker Shredded Mexican Chicken",
+    category: "Mexican",
+    emoji: "🐌",
+    tags: ["chicken", "mexican", "kid-friendly"],
+    servings: 6,
+    prepTime: "5 min",
+    cookTime: "4 hr",
+    totalTime: "4 hr 5 min",
+    calories: null,
+    nutrition: null,
+    costPerMeal: null,
+    ingredients: [
+      "2 pounds chicken breasts",
+      "1 tablespoon olive oil",
+      "1/2 cup mild salsa (medium if you like spicy)",
+      "3-4 tablespoons brown sugar",
+      "1 (14.5 oz) can fire roasted diced tomatoes, drained (or regular)",
+      "1 (4 oz) can mild diced green chilies",
+      "1 1/2 teaspoons chili powder",
+      "1 tsp EACH ground cumin, garlic powder, onion powder, dry oregano, pepper",
+      "1/2 teaspoon ground chipotle chili pepper (optional for more heat)",
+      "1 teaspoon liquid smoke",
+      "Hot sauce to taste",
+      "FAMILY NOTE: Make 1 cup rice using Slow Cooker"
+    ],
+    instructions: [
+      "Rub chicken breasts with oil and place in the bottom of your slow cooker. Add all of the remaining ingredients except for the hot sauce. Cook on HIGH for 3-4 hours or until chicken is tender enough to shred.",
+      "Remove chicken to a cutting board, and let rest 5 minutes before shredding (there will be liquid remaining). Return shredded chicken and let cook on low for an additional 20 minutes to absorb some of the liquid/juices. Drain all excess liquid.",
+      "Taste and add hot sauce to taste if desired.",
+      "Serve over rice, in tacos, salads, soups, or burritos."
+    ],
+    notes: "Wonderfully smoky flavor from liquid smoke. Use 3 tbsp brown sugar and ground chipotle chili pepper instead of chipotle chili pepper sauce. Family note: make 1 cup rice in slow cooker."
+  },
+  {
+    id: 40,
+    title: "Bow Ties with Sausage, Tomatoes and Cream",
+    category: "Italian",
+    emoji: "🍝",
+    tags: ["italian", "quick", "kid-friendly"],
+    servings: 6,
+    prepTime: "15 min",
+    cookTime: "30 min",
+    totalTime: "45 min",
+    calories: 656,
+    nutrition: { protein: "20.1g", fat: "42.1g", carbs: "50.9g" },
+    costPerMeal: null,
+    ingredients: [
+      "1 (12 ounce) package bow tie pasta",
+      "2 tablespoons olive oil",
+      "1 pound sweet Italian sausage, casings removed and crumbled",
+      "1/2 teaspoon red pepper flakes",
+      "1/2 cup diced onion",
+      "3 cloves garlic, minced",
+      "1 (28 ounce) can Italian-style plum tomatoes, drained and coarsely chopped",
+      "1 1/2 cups heavy cream",
+      "1/2 teaspoon salt",
+      "3 tablespoons minced fresh parsley",
+      "Basil (family note)"
+    ],
+    instructions: [
+      "Bring a large pot of lightly salted water to a boil. Cook pasta in boiling water for 8 to 10 minutes, or until al dente; drain.",
+      "Heat oil in a large, deep skillet over medium heat. Cook sausage and pepper flakes until sausage is evenly brown. Stir in onion and garlic, and cook until onion is tender. Stir in tomatoes, cream, and salt. Simmer until mixture thickens, 8 to 10 minutes.",
+      "Stir cooked pasta into sauce, and heat through. Sprinkle with parsley."
+    ],
+    notes: "Source: AllRecipes.com. 4 stars. 656 calories per serving. A friend's recipe the family can't get enough of. Simple and delicious."
+  },
+  {
+    id: 41,
+    title: "Cheesy Chorizo, Chickpea & Crispy Rice Skillet",
+    category: "American",
+    emoji: "🥘",
+    tags: ["quick", "kid-friendly"],
+    servings: 4,
+    prepTime: "20 min",
+    cookTime: null,
+    totalTime: "50 min",
+    calories: null,
+    nutrition: null,
+    costPerMeal: null,
+    ingredients: [
+      "1 1/3 c. water",
+      "1 c. jasmine rice",
+      "Kosher salt",
+      "3 tbsp. extra-virgin olive oil, divided",
+      "4 oz. dried Spanish-style chorizo, chopped into small pieces",
+      "1 small sweet onion, finely chopped (about 1 c.)",
+      "1 medium red bell pepper, stemmed, seeded, and chopped",
+      "3 cloves garlic, thinly sliced",
+      "1 (15-oz.) can chickpeas",
+      "3/4 c. dry white wine",
+      "1 (15-oz.) can diced tomatoes",
+      "1 1/2 tsp. sweet paprika",
+      "1 tsp. dried oregano",
+      "1/4 c. chopped fresh cilantro leaves, plus more for serving",
+      "1 1/2 c. Mexican-style shredded cheese (about 6 oz.)"
+    ],
+    instructions: [
+      "Combine water, rice, and 1/4 teaspoon salt in a small saucepan. Bring to a boil over medium-high heat. Reduce heat to low, cover, and simmer until rice is tender and liquid is absorbed, 16 to 18 minutes. Remove from heat, uncover, and let sit at room temperature until ready to use.",
+      "Meanwhile, preheat oven to 425°. In a medium (10\") nonstick skillet over medium-high heat, heat 1 tablespoon olive oil. Add chorizo, onion, bell pepper, and garlic and cook, stirring occasionally, until vegetables are tender, 6 to 8 minutes.",
+      "Add chickpeas, wine, and 3/4 teaspoon salt. Bring to a boil and cook, stirring occasionally, until most of the liquid is reduced, about 3 minutes. Add tomatoes, paprika, and oregano. Bring to a boil and cook until mixture thickens, 3 to 4 minutes more.",
+      "Stir in cilantro and cooked rice. Top with shredded cheese and transfer to oven. Bake until cheese is melted and bubbly, about 5 minutes.",
+      "Garnish with additional cilantro and serve."
+    ],
+    notes: "By Laura Rege (published Oct 13, 2022). Yields 4 servings. The crispy rice + chorizo combo is what makes this special."
+  },
+  {
+    id: 42,
+    title: "Ham and Cheese Sliders",
+    category: "American",
+    emoji: "🥪",
+    tags: ["quick", "kid-friendly"],
+    servings: 24,
+    prepTime: "10 min",
+    cookTime: "15 min",
+    totalTime: "25 min",
+    calories: null,
+    nutrition: null,
+    costPerMeal: null,
+    ingredients: [
+      "24 white dinner rolls",
+      "24 pieces honey ham",
+      "24 small slices Swiss cheese",
+      "1/3 cup mayonnaise",
+      "1/3 cup miracle whip",
+      "POPPY SEED SAUCE:",
+      "1 teaspoon poppy seeds",
+      "1 1/2 Tablespoons yellow mustard",
+      "1/2 cup butter, melted",
+      "1 Tablespoon minced onion",
+      "1/2 teaspoon Worcestershire sauce"
+    ],
+    instructions: [
+      "In a small bowl, mix together mayonnaise and miracle whip. Spread onto both sides of the center of each roll. Place a slice of ham and a slice of Swiss inside of each roll. Close rolls and place them into a large baking dish or heavy cookie sheet. Place very close together.",
+      "In a medium bowl, whisk together all of the poppy seed sauce ingredients. Pour evenly over all of the sandwiches. You do not have to use all of the sauce! Just use enough to cover the tops.",
+      "Let sit 10 minutes or until butter sets slightly. Cover with foil and bake at 350 degrees for 12-15 minutes or until cheese is melted. Uncover and cook for 2 additional minutes or until tops are slightly brown and crispy.",
+      "Serve immediately."
+    ],
+    notes: "Yield: 24 sandwiches. Simple crowd-pleasing party food — make-ahead friendly. Ham, Swiss, and that poppy seed butter sauce."
+  },
+  {
+    id: 43,
+    title: "Italian Sausage & Potato Roast",
+    category: "Italian",
+    emoji: "🌭",
+    tags: ["italian", "quick", "kid-friendly"],
+    servings: 5,
+    prepTime: "10 min",
+    cookTime: "30 min",
+    totalTime: "40 min",
+    calories: null,
+    nutrition: null,
+    costPerMeal: null,
+    ingredients: [
+      "1 Package of Italian Sausage, about 5 links",
+      "2 Bell Peppers (I use one yellow, one green for color)",
+      "1 Sweet Onion",
+      "1 lb Red Potatoes, cut in quarters about 4 potatoes",
+      "1-2 Tbsp Olive Oil",
+      "1/4 tsp oregano",
+      "1 tsp Garlic salt",
+      "Dash of pepper"
+    ],
+    instructions: [
+      "Preheat oven to 450 degrees.",
+      "Wash a cut Peppers and onions into strips. Wash and cut potatoes too.",
+      "Place all of the cut veggies onto a large baking sheet.",
+      "Toss veggies with olive oil and seasonings.",
+      "Cut sausages into 3 or 4 pieces per sausage. Place the sausage pieces on the pan with the veggies.",
+      "Place pan in the oven and bake for 30 minutes.",
+      "Remove and serve!"
+    ],
+    notes: "Author: Amanda @ A Few Short Cuts. 4 stars. Course: Dinner. Simple one-pan dump-and-roast weeknight dinner."
+  },
+  {
+    id: 44,
+    title: "Italian Sub Chop Sandwiches",
+    category: "American",
+    emoji: "🥖",
+    tags: ["quick", "kid-friendly"],
+    servings: 10,
+    prepTime: null,
+    cookTime: null,
+    totalTime: null,
+    calories: null,
+    nutrition: null,
+    costPerMeal: null,
+    ingredients: [
+      "1/2 lb each of hard salami, ham, mozzarella and muenster cheeses",
+      "2 cups of finely chopped iceberg lettuce",
+      "1 small red onion, finely diced",
+      "1/4 cup of finely diced banana peppers",
+      "1 cup of finely diced cherry tomatoes",
+      "1 tablespoon of hoagie or red pepper spread (optional)",
+      "1 cup of mayo",
+      "3 tablespoons of Zesty Italian Salad Dressing",
+      "1 tablespoon of Salad Supreme Seasoning or another all purpose seasoning",
+      "6 to 8 French Rolls"
+    ],
+    instructions: [
+      "Add the meats, cheeses, and veggies to a bowl and toss well to combine.",
+      "In a bowl mix the mayo, Italian dressing and Salad Supreme until creamy and smooth.",
+      "Pour the dressing over the meat and veggie mixture.",
+      "Toss well to combine.",
+      "Serve on rolls or as a salad."
+    ],
+    notes: "Yield: 8-10 servings. Make-ahead friendly — prep meats, cheese and veggies ahead of time, but add dressing right before serving. Can also be served as a salad."
+  },
+  {
+    id: 45,
+    title: "The Best Tex-Mex Migas",
+    category: "Mexican",
+    emoji: "🍳",
+    tags: ["mexican", "quick", "vegetarian", "kid-friendly", "breakfast"],
+    cookTime: "12 min",
+    totalTime: "20 min",
+    calories: null,
+    nutrition: null,
+    costPerMeal: null,
+    ingredients: [
+      "12 large eggs",
+      "1/4 cup milk",
+      "1/2 teaspoon each: ground cumin, fine sea salt, freshly-cracked black pepper",
+      "1 tablespoon olive oil",
+      "1 small white onion, peeled and diced",
+      "1 jalapeño, seeded and finely chopped",
+      "3 cloves garlic, minced",
+      "2 large handfuls corn tortilla chips, roughly crumbled (homemade or store-bought)",
+      "2/3 cup salsa, plus extra for serving",
+      "2/3 cup shredded Mexican-blend cheese, plus more if desired",
+      "TOPPINGS: chopped fresh cilantro, diced red onion, sliced avocado, diced tomato, extra salsa"
+    ],
+    instructions: [
+      "In a large bowl, whisk together eggs, milk, cumin, salt and pepper. Set aside.",
+      "Heat oil over medium-high heat in a large sauté pan. Add onion and jalapeño and sauté for 5 minutes, stirring occasionally, until the onion is soft and translucent. Add garlic and sauté for 1-2 additional minutes, stirring occasionally, until the garlic is fragrant.",
+      "Add the egg mixture, and reduce heat to medium. Cook for 5-6 minutes, stirring frequently, until the eggs are completely scrambled. Stir in the tortilla chips, salsa and cheese. Cook for 2 minutes, stirring occasionally. Taste and season with extra salt and pepper if needed.",
+      "Serve warm, garnished with your desired toppings. (I say the more, the merrier!)"
+    ],
+    notes: "5 from 15 reviews. The ultimate breakfast comfort food with a kick! Tex-Mex styled with tortilla chips scrambled right in."
+  },
+  {
+    id: 46,
+    title: "Breakfast Crunchwrap Supreme",
+    category: "American",
+    emoji: "🌯",
+    tags: ["quick", "kid-friendly", "breakfast"],
+    servings: 4,
+    prepTime: "20 min",
+    cookTime: null,
+    totalTime: "1 hr",
+    calories: null,
+    nutrition: null,
+    costPerMeal: null,
+    ingredients: [
+      "FOR THE CRUNCHWRAP:",
+      "4 frozen hash brown patties",
+      "5 large eggs",
+      "1 tbsp. whole milk",
+      "1 tbsp. butter",
+      "kosher salt",
+      "Freshly ground black pepper",
+      "2 tbsp. finely chopped chives",
+      "6 slices cooked bacon, chopped",
+      "1 c. shredded Cheddar",
+      "1 c. Shredded Monterey Jack",
+      "Vegetable oil, for pan",
+      "4 large flour tortillas",
+      "FOR THE CREAMY JALAPEÑO SAUCE:",
+      "1/3 c. sour cream",
+      "Juice of 1/2 lime",
+      "1 jalapeño, minced",
+      "1/4 tsp. paprika",
+      "kosher salt",
+      "Freshly ground black pepper"
+    ],
+    instructions: [
+      "Make jalapeño sauce: Combine sour cream, lime juice, minced jalapeño, and paprika. Season with salt and pepper. Refrigerate until ready to use.",
+      "Cook hash brown patties according to package directions until crispy.",
+      "Whisk together eggs, milk, and chives. Season with salt and pepper. Scramble in butter over medium heat until just set.",
+      "Build the crunchwrap: Lay a large flour tortilla flat. Layer scrambled eggs in the center, then hash brown patty, bacon, both cheeses, and a drizzle of jalapeño sauce.",
+      "Fold the edges of the tortilla up and over the filling, pleating as you go to seal.",
+      "Heat a little oil in a skillet over medium heat. Cook the crunchwrap seam-side down for 2-3 minutes until golden, then flip and cook the other side.",
+      "Serve immediately with extra jalapeño sauce."
+    ],
+    notes: "From Delish by Lauren Miyashiro (Apr 14, 2017). Yields 4. Total Time: 1 hour. Make-ahead tip: prep filling components in advance."
+  },
+  {
+    id: 47,
+    title: "Egg Bake with Cottage Cheese (High Protein Breakfast)",
+    category: "American",
+    emoji: "🥚",
+    tags: ["quick", "vegetarian", "kid-friendly", "breakfast"],
+    servings: 4,
+    prepTime: "5 min",
+    cookTime: "45 min",
+    totalTime: "50 min",
+    calories: 360,
+    nutrition: null,
+    costPerMeal: null,
+    ingredients: [
+      "12 eggs",
+      "1 cup cottage cheese",
+      "1/2 cup yellow onion, diced about 1/2 an onion",
+      "1 cup spinach, chopped",
+      "6 cherry tomatoes, diced about 1/2 cup",
+      "1/2 zucchini, diced or shredded about 1/2 cup",
+      "1 cup shredded parmesan, divided",
+      "1 teaspoon garlic powder",
+      "1/2 teaspoon salt more to taste",
+      "1/4 teaspoon black pepper more to taste"
+    ],
+    instructions: [
+      "Preheat oven to 375°F. Grease a 9x9 or similar baking dish.",
+      "In a large bowl, whisk together eggs and cottage cheese until well combined.",
+      "Stir in onion, spinach, cherry tomatoes, zucchini, 3/4 cup of the parmesan, garlic powder, salt, and pepper.",
+      "Pour mixture into the prepared baking dish. Top with remaining 1/4 cup parmesan.",
+      "Bake for 45 minutes or until the center is set and the top is lightly golden.",
+      "Let cool for 5 minutes before slicing and serving."
+    ],
+    notes: "Author: Mallory. 5 from 4 votes. 360 kcal. Course: Breakfast. Great meal prep — stays fresh in fridge all week. High protein thanks to eggs + cottage cheese."
+  },
+  {
+    id: 48,
+    title: "How to Make Frittatas",
+    category: "American",
+    emoji: "🍳",
+    tags: ["quick", "vegetarian", "kid-friendly", "breakfast"],
+    servings: 8,
+    prepTime: "20 min",
+    cookTime: "25 min",
+    totalTime: "45 min",
+    calories: null,
+    nutrition: null,
+    costPerMeal: null,
+    ingredients: [
+      "12 eggs",
+      "3 tablespoons full-fat dairy (heavy cream, half-and-half, whole milk, sour cream, crème fraîche, or yogurt)",
+      "1/2 teaspoon salt",
+      "1 cup (4 ounces) grated or crumbled cheese",
+      "3 to 5 cups chopped vegetables or greens of choice (or up to 3 cups leftover cooked vegetables or greens)",
+      "1 tablespoon olive oil",
+      "Garnish: chopped or torn fresh, leafy herbs (basil, parsley, cilantro, or dill)",
+      "FAMILY NOTE: Spinach, Pasta, Grated Swiss, Grated Parmesan, Onion"
+    ],
+    instructions: [
+      "Preheat the oven to 425 degrees Fahrenheit for the traditional stovetop method, or 350 degrees for the baked methods (casserole or mini/muffins).",
+      "Crack the eggs into a medium mixing bowl. Add your dairy of choice and the salt. Whisk just until the egg yolks and whites are blended. Whisk in all or half of the cheese (you can reserve the other half for topping the frittata before baking, if desired). Set the mixture aside.",
+      "In a 12-inch cast iron skillet (or any other large skillet that's oven safe), warm the olive oil over medium heat until shimmering. Add the vegetables, starting with chopped onions or other dense vegetables. Cook for a few minutes, stirring occasionally, then add any other vegetables such as zucchini.",
+      "Pour the egg mixture over the vegetables. Sprinkle remaining cheese on top. Transfer skillet to oven and bake until eggs are set, about 15-20 minutes.",
+      "Let cool slightly, slice, and serve garnished with fresh herbs."
+    ],
+    notes: "Author: Cookie and Kate. 4.9 from 195 reviews. Cuisine: Italian. Family note: try Spinach, Pasta, Grated Swiss, Grated Parmesan, and Onion. Yields 1 large frittata or 18 mini frittatas."
+  },
+  {
+    id: 49,
+    title: "Make-Ahead Muffin Melts",
+    category: "American",
+    emoji: "🥚",
+    tags: ["quick", "kid-friendly", "breakfast"],
+    servings: 6,
+    prepTime: "5 min",
+    cookTime: "25 min",
+    totalTime: "30 min",
+    calories: null,
+    nutrition: null,
+    costPerMeal: null,
+    ingredients: [
+      "12 whole Hard-boiled Eggs, Peeled and Chopped",
+      "2 c. Grated Cheddar Cheese",
+      "12 slices Bacon, Fried and Crumbled",
+      "1 c. (Real) Mayonnaise",
+      "1 tbsp. (heaping) Dijon Mustard",
+      "1/2 tsp. Garlic Powder",
+      "3 dashes Worcestershire Sauce",
+      "6 whole English Muffins, Split"
+    ],
+    instructions: [
+      "Combine eggs with all other ingredients. Fold together gently. Cover and store in the fridge overnight.",
+      "Spread on English muffin halves, then broil for 3 to 5 minutes or until hot and bubbly. (Don't set them too close to the heating element.)",
+      "Serve immediately."
+    ],
+    notes: "By Ree Drummond (Pioneer Woman), Jul 19, 2010. Yields 6 servings. The whole point is making the egg mixture ahead and broiling right before serving."
+  },
+  {
+    id: 50,
+    title: "Tater Tot Sausage Breakfast Casserole",
+    category: "American",
+    emoji: "🧇",
+    tags: ["kid-friendly", "breakfast"],
+    totalTime: null,
+    calories: null,
+    nutrition: null,
+    costPerMeal: null,
+    ingredients: [
+      "1 lb hot breakfast sausage",
+      "1 (30-32oz) bag frozen tater tots",
+      "1 tsp salt",
+      "1/2 tsp pepper",
+      "1/4 tsp garlic powder",
+      "1/4 tsp onion powder",
+      "1 1/2 cups shredded cheddar cheese",
+      "1/2 cup mozzarella cheese",
+      "10 eggs",
+      "1 1/2 cups milk"
+    ],
+    instructions: [
+      "Preheat oven to 350 degrees.",
+      "In a large skillet, cook sausage until no longer pink. Drain fat.",
+      "In a large bowl, toss together tater tots, cooked sausage and cheeses. Pour into a lightly greased 9x13-inch pan.",
+      "Whisk together eggs, salt, pepper, garlic powder, onion powder and milk. Pour over tater tot mixture.",
+      "**Cover and refrigerate at this point if baking later.**",
+      "Bake uncovered for 50-60 minutes, or until eggs are set."
+    ],
+    notes: "Serves 10. Great make-ahead breakfast — assemble the night before, refrigerate, and bake in the morning."
+  },
+  {
+    id: 51,
+    title: "Caesar Pasta Salad",
+    category: "Salads",
+    emoji: "🥗",
+    tags: ["quick", "kid-friendly"],
+    servings: 10,
+    prepTime: "40 min",
+    cookTime: null,
+    totalTime: "40 min",
+    calories: 375,
+    nutrition: null,
+    costPerMeal: null,
+    ingredients: [
+      "1 cup mayonnaise",
+      "1/3 cup sour cream",
+      "1 clove large garlic, pressed",
+      "2 tablespoons lemon juice",
+      "2 anchovies, finely minced",
+      "1 teaspoon Worcestershire sauce",
+      "1 pound penne pasta, cooked until al dente, rinsed with cool water",
+      "6 leaves large Romaine lettuce, thinly sliced",
+      "1 1/2 cups grape tomatoes",
+      "4 green onions, green parts sliced",
+      "1/2 cup finely shredded Parmesan cheese",
+      "1/2 teaspoon ground black pepper",
+      "2 grilled chicken breasts, diced",
+      "1 1/2 cups croutons"
+    ],
+    instructions: [
+      "In a small bowl, stir together the mayonnaise, sour cream, garlic, lemon juice, anchovies, and Worcestershire sauce to make the dressing.",
+      "Toss half of the dressing with the pasta and chill for 30 minutes.",
+      "Mix in remaining dressing ingredients including the remaining dressing and serve."
+    ],
+    notes: "Author: Christin Mahrlig. 5 from 5 votes. 375 kcal. Tip: mix half the dressing with pasta first, chill, then add remaining dressing just before serving. Anchovies can be omitted."
+  },
+  {
+    id: 52,
+    title: "Dill Pickle Pasta Salad",
+    category: "Salads",
+    emoji: "🥒",
+    tags: ["quick", "kid-friendly"],
+    servings: 8,
+    prepTime: "5 min",
+    cookTime: "15 min",
+    totalTime: "20 min",
+    calories: 296,
+    nutrition: { protein: "6g", fat: "19g", carbs: "23g" },
+    costPerMeal: null,
+    ingredients: [
+      "1/2 lb dry shell pasta, about 3 cups",
+      "3/4 cup sliced pickles",
+      "2/3 cup cheddar cheese, diced",
+      "DRESSING:",
+      "2/3 cup mayonnaise",
+      "1/3 cup sour cream",
+      "4 tablespoons pickle juice",
+      "1/8 tsp cayenne pepper",
+      "3 tablespoons finely diced white onion",
+      "2 tablespoons fresh dill",
+      "1/2 cup pickle juice",
+      "salt & pepper to taste"
+    ],
+    instructions: [
+      "Boil pasta al dente according to package directions. Run under cold water to stop cooking.",
+      "Toss cold pasta with about 1/2 cup of pickle juice and set aside for 5 minutes. Drain and discard pickle juice.",
+      "Combine all dressing ingredients in a small bowl and mix well.",
+      "Toss all ingredients in a large bowl. Refrigerate at least 1 hour before serving."
+    ],
+    notes: "Author: Holly Nilsson. 4.96 from 191 votes. 296 cal. Even better when made ahead — the pickle flavor deepens overnight!"
+  },
+  {
+    id: 53,
+    title: "Italian Pasta Salad",
+    category: "Salads",
+    emoji: "🍝",
+    tags: ["quick", "kid-friendly"],
+    servings: 12,
+    prepTime: "15 min",
+    cookTime: "15 min",
+    totalTime: "30 min",
+    calories: 291,
+    nutrition: null,
+    costPerMeal: null,
+    ingredients: [
+      "1 (16 ounce) package rotini pasta",
+      "1 cup Italian-style salad dressing",
+      "1 cup creamy Caesar salad dressing",
+      "1 cup grated Parmesan cheese",
+      "1 red bell pepper, diced",
+      "1 green bell pepper, chopped",
+      "1 red onion, diced"
+    ],
+    instructions: [
+      "In a large pot of salted boiling water, cook pasta until al dente, rinse under cold water and drain.",
+      "In a large bowl, combine the pasta, Italian salad dressing, Caesar dressing, Parmesan cheese, red bell pepper, green bell pepper, and red onion. Mix well and serve chilled or at room temperature."
+    ],
+    notes: "Source: AllRecipes.com. 4 stars. 291 calories per serving. Yields 12 servings. Will keep in refrigerator up to a week."
+  },
+  {
+    id: 54,
+    title: "Tortellini Pasta Salad with Pepperoni and Italian Vinaigrette",
+    category: "Salads",
+    emoji: "🥗",
+    tags: ["quick", "kid-friendly"],
+    servings: 10,
+    prepTime: "20 min",
+    cookTime: null,
+    totalTime: "20 min",
+    calories: null,
+    nutrition: null,
+    costPerMeal: null,
+    ingredients: [
+      "FOR SALAD:",
+      "10 ounces spinach or cheese tortellini, cooked according to package, drained and rinsed with cold water",
+      "1 cup diced green bell pepper (about 1 large bell pepper)",
+      "1 cup halved or quartered grape tomatoes",
+      "1 cup diced cucumber",
+      "1/2 cup diced red onions (more to taste)",
+      "1 cup cubed mozzarella cheese (about 6 ounces)",
+      "4 ounces sliced pepperoni, cut into quarters",
+      "1 can (3.8oz) sliced black olives, drained",
+      "1/2 cup minced fresh parsley",
+      "FOR DRESSING:",
+      "1/4 cup extra virgin olive oil",
+      "1/4 cup red wine vinegar",
+      "1 tablespoon dried oregano",
+      "1/2 teaspoon garlic powder",
+      "1/2 teaspoon red pepper flakes",
+      "Salt and pepper to taste",
+      "Optional: 1 teaspoon sugar or agave nectar"
+    ],
+    instructions: [
+      "Cook tortellini according to package directions. Drain, rinse with cold water, and set aside.",
+      "Whisk together all dressing ingredients until well combined.",
+      "In a large bowl, combine all salad ingredients: tortellini, bell pepper, tomatoes, cucumber, red onion, mozzarella, pepperoni, olives, and parsley.",
+      "Pour dressing over salad and toss to combine. Refrigerate until ready to serve.",
+      "Toss again before serving. Can be made ahead and kept in fridge for 3-4 days."
+    ],
+    notes: "Yield: 10 side servings. Total time: 20 minutes. Classic cookout, BBQ, and potluck crowd-pleaser."
+  },
+  {
+    id: 55,
+    title: "Broccoli Salad",
+    category: "Salads",
+    emoji: "🥦",
+    tags: ["quick", "kid-friendly"],
+    servings: 8,
+    prepTime: "15 min",
+    cookTime: "10 min",
+    totalTime: "25 min",
+    calories: null,
+    nutrition: null,
+    costPerMeal: null,
+    ingredients: [
+      "DRESSING:",
+      "1 cup mayonnaise",
+      "1/4 cup maple syrup",
+      "2 tablespoons apple cider vinegar",
+      "1/2 teaspoon fresh cracked black pepper",
+      "Pinch of salt (plus more to taste)",
+      "SALAD:",
+      "8 cups broccoli florets, chopped into bite-sized pieces",
+      "6 strips bacon, cooked and chopped",
+      "3/4 cup dried cranberries",
+      "1/2 cup roasted and salted sunflower seeds",
+      "1/2 cup finely diced red onion"
+    ],
+    instructions: [
+      "First, make the dressing. Combine the mayonnaise, maple syrup, apple cider vinegar, black pepper, and the pinch of salt. Stir until smooth.",
+      "Cook bacon until crispy, drain and chop.",
+      "Next, in a large mixing bowl, combine the broccoli, dried cranberries, red onion, and bacon. Pour the dressing over the broccoli mixture and stir until everything is well combined.",
+      "Serve immediately or store in the fridge for two hours before serving."
+    ],
+    notes: "Author: Ashlea Carver. Crisp broccoli, sweet cranberries, and smoky bacon with a sweet and tangy dressing. Gluten Free. Yields 8."
+  },
+  {
+    id: 56,
+    title: "Copycat Portillo's Chopped Salad",
+    category: "Salads",
+    emoji: "🥗",
+    tags: ["quick", "kid-friendly"],
+    servings: 6,
+    prepTime: null,
+    cookTime: null,
+    totalTime: null,
+    calories: null,
+    nutrition: null,
+    costPerMeal: null,
+    ingredients: [
+      "SWEET ITALIAN HOUSE DRESSING:",
+      "3/4 cup balsamic vinegar",
+      "6 spoonfuls of minced garlic (or about 6 cloves minced)",
+      "3 teaspoons of sugar",
+      "1-1/2 teaspoons oregano",
+      "3/4 teaspoon salt",
+      "3/4 teaspoon ground pepper",
+      "3/4 cup olive oil",
+      "CHOPPED SALAD:",
+      "4 cups cooked Ditalini pasta (family note: 1 cup dry)",
+      "3 cups chopped romaine lettuce",
+      "3 cups chopped iceberg lettuce",
+      "2-1/2 cups chopped red cabbage",
+      "2 fresh tomatoes, diced",
+      "1 cup diced green onions",
+      "1 cup chopped bacon (used Turkey Bacon)",
+      "4 oz. gorgonzola cheese (you could add up to 8 oz. if you REALLY like gorgonzola)"
+    ],
+    instructions: [
+      "Combine dressing ingredients in a high power blender and blend until creamy.",
+      "Cook Ditalini pasta according to package instructions. Cool and set aside.",
+      "Put romaine lettuce, iceberg, and red cabbage in a salad spinner to remove excess water.",
+      "Combine romaine, iceberg, red cabbage, tomatoes and green onions in large salad bowl.",
+      "Cook bacon according to package instructions.",
+      "Add cooled pasta, bacon and gorgonzola cheese to salad.",
+      "Add dressing (to taste) before serving. Toss & enjoy!"
+    ],
+    notes: "Copycat of Portillo's famous Chicago restaurant salad. Dressing recipe originally from Dennis Cottini of Glenview in the Chicago Sun Times. Family note: 1 cup dry pasta."
+  },
+  {
+    id: 57,
+    title: "Copycat Thai Crunch Salad with Peanut Dressing",
+    category: "Salads",
+    emoji: "🥜",
+    tags: ["quick", "kid-friendly"],
+    servings: 8,
+    prepTime: null,
+    cookTime: null,
+    totalTime: null,
+    calories: null,
+    nutrition: null,
+    costPerMeal: null,
+    ingredients: [
+      "4 cups chopped romaine",
+      "3 cups of spinach sliced into ribbons",
+      "1 to 2 cup of shredded purple cabbage",
+      "1 medium sized cucumber, diced",
+      "1 pint of grape tomatoes cut into quarters",
+      "3 large carrots, shredded",
+      "1 medium red onion, sliced very thin or shaved",
+      "PEANUT DRESSING:",
+      "2 heaping tablespoons of peanut butter (creamy or crunchy)",
+      "2 tablespoons of soy sauce",
+      "1/2 cup of seasoned rice wine vinegar",
+      "1/2 cup of a mild tasting oil",
+      "1 tablespoon of sesame oil",
+      "1/4 cup of honey",
+      "1 tablespoon of Chili Garlic Sauce (optional)",
+      "A couple shakes of garlic and onion powder and black pepper"
+    ],
+    instructions: [
+      "Make the peanut dressing: whisk together peanut butter, soy sauce, rice wine vinegar, oil, sesame oil, honey, chili garlic sauce (if using), and garlic and onion powder. Season to taste.",
+      "In a large bowl, combine romaine, spinach, purple cabbage, cucumber, grape tomatoes, carrots, and red onion.",
+      "Drizzle dressing over salad and toss to combine.",
+      "Can add chicken or salmon as a protein. Makes great party size or meal prep for lunches."
+    ],
+    notes: "Yield: 8 servings. Colorful and crunchy. Can be made spicy or not spicy. Meat-free but you can add chicken or salmon."
+  },
+  {
+    id: 58,
+    title: "Corn, Avocado and Tomato Salad",
+    category: "Salads",
+    emoji: "🌽",
+    tags: ["quick", "vegetarian", "kid-friendly"],
+    servings: 5,
+    prepTime: null,
+    cookTime: null,
+    totalTime: null,
+    calories: null,
+    nutrition: null,
+    costPerMeal: null,
+    ingredients: [
+      "2 cups cooked corn",
+      "1 avocado, diced into 1/2 inch pieces",
+      "1 pint halved cherry tomatoes",
+      "1/2 cup finely diced red onion",
+      "2 tbsp olive oil",
+      "1 tablespoon fresh lime juice",
+      "1/2 tsp lime zest",
+      "1/4 cup chopped cilantro",
+      "Salt and pepper to taste"
+    ],
+    instructions: [
+      "Place corn in a large bowl. Add avocado, halved cherry tomatoes, and red onion.",
+      "In a separate bowl, whisk together olive oil, lime juice, lime zest, cilantro, salt and freshly ground black pepper.",
+      "Stir the vinaigrette into the salad and serve."
+    ],
+    notes: "Number of Servings: 4-6. Description: 'I think my kids will eat this if I don't go heavy on the onion or cilantro. Or maybe I'll just add that to my part.' Simple and fresh summer side."
+  },
+  {
+    id: 59,
+    title: "Cucumber and Avocado Salad",
+    category: "Salads",
+    emoji: "🥑",
+    tags: ["quick", "vegetarian", "kid-friendly"],
+    servings: 4,
+    prepTime: "10 min",
+    cookTime: null,
+    totalTime: "10 min",
+    calories: null,
+    nutrition: null,
+    costPerMeal: null,
+    ingredients: [
+      "2 cucumbers, seeded and cubed (see note)",
+      "2 firm but ripe avocados, cubed",
+      "1/4 cup chopped fresh cilantro",
+      "1 clove garlic, minced",
+      "2 tablespoons minced green onion or sliced red onion",
+      "1/4 teaspoon salt",
+      "Pepper to taste",
+      "1 tablespoon lemon juice",
+      "2 tablespoons lime juice"
+    ],
+    instructions: [
+      "In a large bowl, combine cucumbers, avocados, and cilantro.",
+      "In a small bowl, whisk together garlic, salt, pepper, lemon and lime juice. Pour over cucumbers and avocados.",
+      "Chill for 30 minutes before serving."
+    ],
+    notes: "Author: Christy Denney. Source: Allrecipes. Course: Side Dish. You can peel the cucumbers or leave the peel on depending on preference."
+  },
+  {
+    id: 60,
+    title: "Jalapeño Creamed Corn",
+    category: "Sides",
+    emoji: "🌽",
+    tags: ["quick", "kid-friendly"],
+    servings: 8,
+    prepTime: null,
+    cookTime: "45 min",
+    totalTime: "45 min",
+    calories: 284,
+    nutrition: null,
+    costPerMeal: null,
+    ingredients: [
+      "1 stick (1/2 cup) of butter, room temperature",
+      "8 ounces of cream cheese, room temperature",
+      "2 cups of sharp cheddar cheese",
+      "2-3 jalapeños, seeded and finely diced (or more if you like some heat!) — the 3 seeded jalapeños creates zip, NOT heat…kids even eat this",
+      "2-3 cans (11 ounces each) of white shoepeg corn, drained",
+      "FAMILY NOTE: Tony Reads — 2/3 = 5 3/16 tbsp"
+    ],
+    instructions: [
+      "Mix all ingredients together in a 13x9 pan.",
+      "Stir again before serving.",
+      "Bake uncovered in a 350 degree oven for 45 minutes. Enjoy!!"
+    ],
+    notes: "Family note: 'Tony Reads' — serving size calculated as 2/3 cup = 5 3/16 tbsp. Total calories = 2560, serving 1/2 cup = 284 calories. The seeded jalapeños add zip not heat — kids even eat this!"
+  },
+  {
+    id: 61,
+    title: "Mexican Street Corn Salad",
+    category: "Sides",
+    emoji: "🌽",
+    tags: ["mexican", "quick", "vegetarian", "kid-friendly"],
+    servings: 6,
+    prepTime: "15 min",
+    cookTime: "5 min",
+    totalTime: "20 min",
+    calories: 185,
+    nutrition: null,
+    costPerMeal: null,
+    ingredients: [
+      "4 ears of fresh sweet corn or 16 oz bag frozen fire-roasted corn",
+      "1/2 cup diced red onion",
+      "1 jalapeño, seeded and diced",
+      "2 cloves garlic, minced",
+      "2 Tablespoons plain Greek yogurt",
+      "2 Tablespoons mayonnaise",
+      "1/2 teaspoon chili powder",
+      "1/2 teaspoon paprika",
+      "1/4 teaspoon sea salt",
+      "1/4 teaspoon ground pepper",
+      "juice of 1 lime (family note: 1 tsp of lime)",
+      "1/3 cup chopped fresh cilantro, plus more for topping",
+      "1/4 cup cotija cheese, plus more for topping"
+    ],
+    instructions: [
+      "For grilled corn: Husk ears of corn and preheat grill to medium-high heat. Brush corn with olive oil and grill for about 2 minutes per side. Remove from grill and let cool before using a knife to cut the corn kernels off the cob into a bowl.",
+      "For frozen corn: Put frozen corn in a skillet over medium heat and cook until it's thawed. Drain well. Or place in a skillet over medium heat and cook until corn starts to brown.",
+      "Add corn kernels, onion, garlic, jalapeño, and cotija cheese to a large bowl. Toss to combine.",
+      "In a small bowl whisk together the yogurt, mayo, lime juice, chili powder, paprika, sea salt, pepper and cilantro until combined.",
+      "Drizzle dressing over the salad ingredients and toss to combine. Top with additional cilantro and cheese. Serve right away or chill in the fridge until ready to serve."
+    ],
+    notes: "Author: Brittany Mullins. 4.46 from 131 votes. 185 kcal. Serves 6. Great for summer cookouts with fresh or frozen fire-roasted corn."
+  },
+  {
+    id: 62,
+    title: "Ramen Coleslaw",
+    category: "Salads",
+    emoji: "🥗",
+    tags: ["quick", "kid-friendly"],
+    servings: 4,
+    prepTime: "15 min",
+    cookTime: "10 min",
+    totalTime: "25 min",
+    calories: 253,
+    nutrition: { protein: "7.1g", fat: "12.5g", carbs: "30.5g" },
+    costPerMeal: null,
+    ingredients: [
+      "2 tablespoons vegetable oil",
+      "3 tablespoons white wine vinegar",
+      "2 tablespoons white sugar",
+      "1 (3 ounce) package chicken flavored ramen noodles, seasoning packet reserved",
+      "1/2 teaspoon salt",
+      "1/2 teaspoon ground black pepper",
+      "1/4 cup sliced almonds",
+      "2 tablespoons sesame seeds",
+      "1/2 medium head cabbage, shredded",
+      "5 green onions, chopped"
+    ],
+    instructions: [
+      "Preheat oven to 350 degrees F (175 degrees C).",
+      "In a medium bowl, whisk together the oil, vinegar, sugar, ramen noodle spice mix, salt and pepper to create a dressing.",
+      "Place sesame seeds and almonds in a single layer on a medium baking sheet. Bake in the preheated oven 10 minutes, or until lightly brown.",
+      "In a large salad bowl, combine the cabbage, green onions and crushed ramen noodles. Pour dressing over the cabbage, and toss to coat evenly. Top with toasted sesame seeds and almonds."
+    ],
+    notes: "Source: AllRecipes.com. 4 stars. 253 calories per serving. Nothing like the mayonnaise based coleslaw most people think of!"
+  },
+  {
+    id: 63,
+    title: "Roasted Mexican Zucchini",
+    category: "Sides",
+    emoji: "🥒",
+    tags: ["mexican", "quick", "vegetarian", "kid-friendly"],
+    servings: 4,
+    prepTime: "5 min",
+    cookTime: "25 min",
+    totalTime: "30 min",
+    calories: 164,
+    nutrition: null,
+    costPerMeal: null,
+    ingredients: [
+      "3-4 medium zucchini, diced",
+      "2 tablespoons extra-virgin olive oil",
+      "1/2 teaspoon chili powder",
+      "1/2 teaspoon garlic powder",
+      "1/8 teaspoon cayenne pepper",
+      "Kosher salt to taste",
+      "Black pepper to taste",
+      "4 oz. cotija cheese, crumbled",
+      "Juice of 1 lime",
+      "2 tablespoons fresh cilantro, chopped"
+    ],
+    instructions: [
+      "Preheat oven to 425°F and line a rimmed baking sheet with parchment paper.",
+      "In a medium bowl, mix the diced zucchini, olive oil (2 tablespoons), chili powder (1/2 teaspoon), garlic powder (1/2 teaspoon), cayenne pepper (1/8 teaspoon), and salt/pepper until well coated.",
+      "Spread evenly on baking sheet and roast for 25 minutes, or until zucchini is browned.",
+      "Remove from oven, squeeze lime juice over zucchini, sprinkle with cotija cheese and cilantro. Serve immediately."
+    ],
+    notes: "Author: Elizabeth Lindemann. 4.97 from 233 votes. 164 kcal. Great low-carb alternative to rice and beans with Mexican street corn flavor."
+  },
+  {
+    id: 64,
+    title: "Smashed Asian Cucumber Salad",
+    category: "Salads",
+    emoji: "🥒",
+    tags: ["quick", "vegetarian", "kid-friendly"],
+    servings: 4,
+    prepTime: "10 min",
+    cookTime: null,
+    totalTime: "10 min",
+    calories: 71,
+    nutrition: null,
+    costPerMeal: null,
+    ingredients: [
+      "2 seedless cucumbers (about 1 to 1 1/2 lbs; 600g)",
+      "1 teaspoon salt",
+      "2 1/2 teaspoons sugar",
+      "2 teaspoons sesame oil",
+      "3 teaspoons light soy sauce",
+      "1 1/2 tablespoons rice vinegar",
+      "2-4 cloves garlic, finely chopped",
+      "1-2 teaspoons chili oil (optional)",
+      "2 teaspoons toasted sesame seeds",
+      "A small handful of chopped cilantro"
+    ],
+    instructions: [
+      "Wash the cucumbers and pat them dry with a clean towel. Make the salad dressing by combining the salt, sugar, sesame oil, light soy sauce, and rice vinegar. Stir until the sugar and salt are completely dissolved. Set aside.",
+      "On a cutting board, lay a large knife flat against the cucumber, and smash it lightly with your other hand. The cucumber should crack open and smash into four sections. Repeat along its full length. Once the whole cucumber is completely open (usually into 4 long sectional pieces), cut it at a 45-degree angle into bite-sized pieces.",
+      "In a large bowl, mix the cut cucumber with the prepared dressing, garlic and chili oil. Toss it well. Serve, garnished with sesame seeds and cilantro. (Note: if you prefer to omit the chili oil, heat up a tablespoon of oil in a pan and drizzle it over the cucumber.)"
+    ],
+    notes: "Author: Judy (The Woks of Life). 4.99 from 90 votes. 71 kcal. Cuisine: Chinese. Light, refreshing, and packed with zingy flavor. Only 10 minutes to make!"
+  },
+  {
+    id: 65,
+    title: "Sumi Salad",
+    category: "Salads",
+    emoji: "🥗",
+    tags: ["quick", "kid-friendly"],
+    servings: 6,
+    prepTime: null,
+    cookTime: null,
+    totalTime: null,
+    calories: null,
+    nutrition: null,
+    costPerMeal: null,
+    ingredients: [
+      "1 pkg Broccoli Cabbage (coleslaw mix)",
+      "2 pkg Ramen Noodles (Chicken flavor)",
+      "1 cup slivered almonds",
+      "1 cup sunflower seeds",
+      "2 bunches of scallions",
+      "1 cup shredded chicken",
+      "DRESSING:",
+      "1 1/2 TBS sugar",
+      "2 TBS rice vinegar",
+      "1/2 cup oil (canola)",
+      "2 seasoning packs from the Ramen noodles"
+    ],
+    instructions: [
+      "Break Ramen noodles with your hands and add to cabbage.",
+      "Combine almonds, sunflower seeds, scallions and chicken.",
+      "Mix all dressing ingredients together and pour over salad just before serving.",
+      "Toss to combine and serve immediately."
+    ],
+    notes: "A classic crunchy ramen noodle slaw salad. Use the seasoning packets from the ramen noodles in the dressing."
+  },
+  {
+    id: 1,
+    title: "Peanut Noodles with Chicken",
+    category: "Noodles",
+    emoji: "🍜",
+    tags: ["chicken", "quick", "kid-friendly"],
+    servings: 6,
+    prepTime: null,
+    cookTime: null,
+    totalTime: null,
+    calories: 496,
+    nutrition: { fat: "17g", carbs: "50g", protein: "41g", fiber: "7g" },
+    costPerMeal: "$1.91",
+    ingredients: [
+      "1.5 lbs Boneless Skinless Chicken Breast, thinly sliced",
+      "15 oz Barilla Protein Plus Spaghetti",
+      "1 bundle Green Onions, sliced",
+      "1/2 cup Water",
+      "1/4 cup Crushed Peanuts",
+      "6 Tbsp Creamy Peanut Butter",
+      "2 Tbsp Lower Sodium Soy Sauce",
+      "1 Tbsp Sesame Oil",
+      "1 Tbsp Olive Oil",
+      "1 Tbsp Rice Vinegar",
+      "1 Tbsp Lime Juice",
+      "1 Tbsp Garlic Powder",
+      "1 Tbsp Onion Powder",
+      "1 tsp Ground Ginger",
+      "1 tsp Crushed Pepper Flakes",
+      "1/4 tsp Accent MSG",
+      "Salt and Pepper to taste"
+    ],
+    instructions: [
+      "Cook spaghetti according to package directions. Drain and set aside.",
+      "Thinly slice chicken breast and cook in olive oil over medium-high heat until cooked through.",
+      "Whisk together peanut butter, soy sauce, sesame oil, rice vinegar, lime juice, garlic powder, onion powder, ground ginger, pepper flakes, MSG, and water to make the sauce.",
+      "Toss cooked noodles and chicken with the peanut sauce.",
+      "Top with sliced green onions and crushed peanuts. Season with salt and pepper to taste."
+    ],
+    notes: "Recipe makes 6 meals. Source: @zachcoen / mindbodyandnutrition.com"
+  },
+  {
+    id: 2,
+    title: "Cheesy Party Burgers",
+    category: "American",
+    emoji: "🍔",
+    tags: ["beef", "kid-friendly"],
+    servings: 12,
+    prepTime: "15 min",
+    cookTime: "25 min",
+    totalTime: "40 min",
+    calories: null,
+    nutrition: null,
+    costPerMeal: null,
+    ingredients: [
+      "1 pound lean ground beef",
+      "1 teaspoon salt",
+      "1 teaspoon pepper",
+      "1 teaspoon cumin",
+      "1 teaspoon mustard powder",
+      "1/2 teaspoon smoked paprika",
+      "2 cup diced onion (about 1 whole onion)",
+      "3-4 cloves garlic, minced",
+      "1 (10-oz) can Ro-Tel Diced Tomatoes and Green Chiles, drained",
+      "12 slices cheddar cheese",
+      "12 dinner rolls",
+      "GLAZE: 1/2 cup (8 tablespoon) butter",
+      "1 tablespoon Brown Sugar",
+      "1 tablespoon Worcestershire sauce",
+      "1 tablespoon mustard",
+      "1 tablespoon sesame seeds"
+    ],
+    instructions: [
+      "Preheat oven to 350 degrees F. Coat 9x13 baking dish with non-stick cooking spray.",
+      "Brown ground beef with onion and garlic over medium-high heat. Drain fat.",
+      "Add salt, pepper, cumin, mustard powder, paprika, and Ro-Tel tomatoes. Stir to combine.",
+      "Slice dinner rolls in half horizontally and place bottom halves in baking dish.",
+      "Spread meat mixture evenly over rolls. Top with cheddar cheese slices.",
+      "Place top halves of rolls on top.",
+      "Melt butter and mix with brown sugar, Worcestershire, mustard, and sesame seeds. Brush over rolls.",
+      "Bake uncovered for 20-25 minutes until cheese is melted and tops are golden."
+    ],
+    notes: "5 stars from 27 reviews. Perfect make-ahead meal — soft, buttery dinner rolls with seasoned beef, spicy tomatoes, and gooey melted cheese."
+  },
+  {
+    id: 3,
+    title: "Copy-Cat In-N-Out Burger",
+    category: "American",
+    emoji: "🍔",
+    tags: ["beef", "kid-friendly"],
+    servings: 4,
+    prepTime: null,
+    cookTime: null,
+    totalTime: null,
+    calories: null,
+    nutrition: null,
+    costPerMeal: null,
+    ingredients: [
+      "SPECIAL SAUCE: 1/4 cup mayonnaise",
+      "2 Tbsp ketchup",
+      "1 Tbsp sweet pickle relish",
+      "2 tsp sugar",
+      "2 tsp white vinegar",
+      "2 tsp onion, finely minced",
+      "Hamburger buns",
+      "Grilled hamburger patties",
+      "American sliced cheese (optional)",
+      "Lettuce",
+      "Tomato, sliced",
+      "Onion, finely sliced"
+    ],
+    instructions: [
+      "Stir all sauce ingredients together until well combined.",
+      "For the bun, butter both sides and toast until butter melts and edges get a little crispy.",
+      "Smother some sauce on the bottom bun.",
+      "Put on tomato slice.",
+      "Place lettuce on top of tomato.",
+      "Place patty on top of lettuce.",
+      "Top the patty with onion and a little more sauce.",
+      "Place on the bun top and enjoy!"
+    ],
+    notes: "Recipe by Chef in Training. Absolutely delicious and tastes close to the real thing!"
+  },
+  {
+    id: 4,
+    title: "Copycat White Castle Sliders",
+    category: "American",
+    emoji: "🍔",
+    tags: ["beef", "kid-friendly"],
+    servings: 16,
+    prepTime: null,
+    cookTime: "5-10 min",
+    totalTime: null,
+    calories: null,
+    nutrition: null,
+    costPerMeal: null,
+    ingredients: [
+      "2 pkgs Dinner Rolls (16 rolls)",
+      "1 lb Ground Chuck",
+      "2 1/3 cup Beef Broth",
+      "1 cup Dried Minced Onions",
+      "8 American Cheese Slices (optional)",
+      "16 Hamburger Dills",
+      "1/2 tsp Salt",
+      "1/2 tsp Pepper"
+    ],
+    instructions: [
+      "Line a 10x15 pan with parchment paper.",
+      "Mix ground chuck with 2/3 cup beef broth, salt and pepper together until mixture is easily spreadable.",
+      "Gently press and spread meat mixture into prepared pan until you form a thin even layer.",
+      "Using a knife, score each into 16 equal rectangles.",
+      "Use your finger to make 5 holes in each patty.",
+      "Place in freezer for at least 1 hour.",
+      "Remove frozen patties on parchment paper.",
+      "Preheat oven to 450°F.",
+      "Pour remaining beef broth (1 2/3 cup) into a baking sheet and spread minced onions over entire bottom of pan.",
+      "Allow to sit for 5-10 minutes.",
+      "Place frozen patties on top of the onion/broth mixture and bake until cooked through.",
+      "Add cheese if desired and serve on dinner rolls with dill pickles."
+    ],
+    notes: "4.67 from 9 votes. The beef broth and minced onions steam the patties for that authentic White Castle flavor."
+  },
+  {
+    id: 5,
+    title: "Korean Ground Beef and Rice Bowls",
+    category: "Asian",
+    emoji: "🍚",
+    tags: ["beef", "quick", "kid-friendly"],
+    servings: 4,
+    prepTime: "5 min",
+    cookTime: "15 min",
+    totalTime: "20 min",
+    calories: null,
+    nutrition: null,
+    costPerMeal: null,
+    ingredients: [
+      "1 pound lean ground beef, 90% lean",
+      "3 garlic cloves, minced",
+      "1/4 cup packed brown sugar",
+      "1/4 cup reduced-sodium soy sauce",
+      "2 teaspoons sesame oil",
+      "1/4 teaspoon ground ginger",
+      "1/4 teaspoon crushed red pepper flakes",
+      "1/4 teaspoon pepper",
+      "2 cups hot cooked white or brown rice",
+      "Sliced green onions and sesame seeds for garnish",
+      "FAMILY NOTE: Add Broccoli! 🥦"
+    ],
+    instructions: [
+      "Brown ground beef in a large skillet over medium heat, breaking it apart as it cooks.",
+      "Add minced garlic and cook for 1 minute until fragrant.",
+      "Stir in brown sugar, soy sauce, sesame oil, ginger, red pepper flakes, and pepper.",
+      "Simmer for 3-4 minutes until sauce thickens slightly and coats the beef.",
+      "Serve over hot rice and garnish with sliced green onions and sesame seeds.",
+      "Family tip: Add steamed broccoli!"
+    ],
+    notes: "4.89 from 371 votes! Author: Alyssa Rivers. Family note says to add broccoli — great addition for extra veggies."
+  },
+  {
+    id: 6,
+    title: "Mexican Skillet Potatoes",
+    category: "Mexican",
+    emoji: "🥘",
+    tags: ["beef", "mexican", "quick"],
+    servings: 5,
+    prepTime: "5 min",
+    cookTime: "30 min",
+    totalTime: "35 min",
+    calories: null,
+    nutrition: null,
+    costPerMeal: null,
+    ingredients: [
+      "3 large potatoes, cut into small pieces",
+      "1 pound ground beef",
+      "1 packet taco seasoning",
+      "3/4 cup water (or as called for on seasoning packet)",
+      "2-3 Tbls vegetable oil",
+      "1 cup salsa",
+      "1 cup cheddar cheese, shredded",
+      "Desired toppings"
+    ],
+    instructions: [
+      "In a large skillet over medium-high heat, brown ground beef. Once cooked, add taco seasoning and water. Cook until liquid is absorbed. Remove taco meat from pan and cover with foil to keep warm.",
+      "Add oil to the pan and swirl to coat. Add potatoes and cook for 20-25 minutes, until crispy and tender.",
+      "Pour salsa evenly over the potatoes. Top with taco meat and sprinkle with cheese. Cover and let cook for 3-4 minutes until cheese is melted.",
+      "Serve immediately with desired toppings."
+    ],
+    notes: "Quick and easy one pan Mexican recipe. Crispy potatoes, taco meat, salsa, cheese and more!"
+  },
+  {
+    id: 7,
+    title: "Simple Perfect Enchiladas",
+    category: "Mexican",
+    emoji: "🫔",
+    tags: ["beef", "mexican", "kid-friendly"],
+    servings: 8,
+    prepTime: "30 min",
+    cookTime: "45 min",
+    totalTime: "1 hr 15 min",
+    calories: null,
+    nutrition: null,
+    costPerMeal: null,
+    ingredients: [
+      "SAUCE: 2 tablespoons canola oil",
+      "2 tablespoons all-purpose flour",
+      "One 28-ounce can enchilada or Mexican red sauce",
+      "2 cups chicken broth",
+      "1/2 teaspoon salt",
+      "1/2 teaspoon black pepper",
+      "MEAT: 1 pound ground beef",
+      "1 medium onion, finely chopped",
+      "1/2 teaspoon salt",
+      "THE REST: Canola oil, for frying",
+      "10 to 14 corn tortillas",
+      "Two 4-ounce cans diced green chilies",
+      "1 cup chopped green onions",
+      "1/2 cup chopped black olives",
+      "3 cups grated sharp Cheddar cheese",
+      "Cilantro, for garnish"
+    ],
+    instructions: [
+      "For the sauce: In a saucepan over medium-low heat, combine the canola oil and flour. Whisk together and allow to bubble for 1 minute. Pour in the red sauce, chicken broth, salt and pepper. Bring to a boil. Reduce the heat and simmer while you prepare the other ingredients.",
+      "For the meat: While the sauce is simmering, brown the ground beef with the onions in a large skillet over medium-high heat. Drain the fat, add the salt and stir to combine. Turn off the heat and set aside.",
+      "For the tortillas: In a small skillet over medium heat, heat some canola oil. Lightly fry the tortillas just until soft. Do not crisp. Drain on a paper towel-lined plate. Repeat until all the tortillas have been fried.",
+      "Preheat the oven to 350 degrees F.",
+      "Spread 1/2 cup of the sauce in the bottom of a 9-by-13-inch baking dish.",
+      "Dip each tortilla into the sauce. Set the sauce-soaked tortilla on a plate and place some of the meat mixture, chilies, green onions and black olives on top. Top with a generous portion of grated Cheddar. Roll up the tortilla to contain the filling inside.",
+      "Place the tortilla seam side down in the baking dish. Repeat with the rest of the tortillas and pour the remaining sauce over the top.",
+      "Bake the enchiladas for 20 minutes, or until bubbly. Sprinkle chopped cilantro over the top and serve."
+    ],
+    notes: "Recipe by Ree Drummond (Pioneer Woman). Level: Easy. From the episode Mike's Day Out."
+  },
+  {
+    id: 8,
+    title: "Spicy Baked Black Bean Nachos",
+    category: "Mexican",
+    emoji: "🧀",
+    tags: ["mexican", "quick", "vegetarian"],
+    servings: 4,
+    prepTime: "15 min",
+    cookTime: "20 min",
+    totalTime: "35 mins",
+    calories: null,
+    nutrition: null,
+    costPerMeal: null,
+    ingredients: [
+      "SPICY BLACK BEAN MIXTURE:",
+      "1 Tbsp olive oil",
+      "1 small onion",
+      "1 (10 oz) can diced tomatoes with green chiles",
+      "1 (15 oz) can black beans",
+      "1/2 tsp chipotle powder",
+      "1/2 tsp ground cumin",
+      "1/4 tsp garlic powder",
+      "1/4 tsp salt",
+      "NACHOS:",
+      "8 oz sturdy corn tortilla chips",
+      "4 oz cheddar, shredded",
+      "1 Roma tomato",
+      "1 jalapeño",
+      "1/3 cup pickled red onions",
+      "1 handful fresh cilantro",
+      "1/4 cup sour cream",
+      "FAMILY NOTE: Add 1/2 lb hamburger, Carter likes raw onions on his"
+    ],
+    instructions: [
+      "Finely dice the onion. Add the olive oil and onion to a large skillet and sauté over medium heat until the onion is soft and transparent (about 5 minutes).",
+      "Drain, but do not rinse the black beans. Add the beans and diced tomatoes with chiles (not drained) to the skillet, along with the chipotle powder, cumin, garlic powder, and salt. Stir and simmer the mixture until it thickens and liquid no longer pools on the bottom of the skillet (about 10 minutes).",
+      "Begin preheating the oven to 350°F. Shred the cheddar cheese, finely dice the Roma tomato, thinly slice the jalapeño, and chop the cilantro.",
+      "Line a baking sheet with parchment of chips. Spoon about half of the black bean mixture over the chips, then sprinkle half of the shredded cheese over top. Repeat with one more layer of chips, black beans, and cheese.",
+      "Bake for 5-10 minutes or until cheese is fully melted and shells are browned.",
+      "Remove from oven and top with desired toppings. Enjoy!"
+    ],
+    notes: "4.93 from 28 votes. Total cost: ~$6.36. Author: Beth - Budget Bytes. Family mod: add 1/2 lb hamburger. Carter likes raw onions."
+  },
+  {
+    id: 9,
+    title: "Avocado Chicken Salad",
+    category: "Salads",
+    emoji: "🥗",
+    tags: ["chicken", "quick", "kid-friendly"],
+    servings: 6,
+    prepTime: "15 min",
+    cookTime: null,
+    totalTime: "15 min",
+    calories: 324,
+    nutrition: null,
+    costPerMeal: null,
+    ingredients: [
+      "2 large cooked chicken breasts, shredded or chopped",
+      "2 large avocados",
+      "1 cup corn from 1 cooked cob",
+      "6 oz lean bacon, cooked and chopped",
+      "1/4 cup chives (or green onion), chopped",
+      "2 Tbsp dill, chopped",
+      "LEMON DRESSING:",
+      "3 Tbsp lemon juice, freshly squeezed",
+      "3 Tbsp extra virgin olive oil",
+      "1 tsp sea salt or to taste",
+      "1/8 tsp black pepper",
+      "OPTIONAL: 2 hard boiled eggs, halved or quartered"
+    ],
+    instructions: [
+      "Dice or shred the 2 large cooked chicken breasts and place into a large mixing bowl.",
+      "Peel and pit 2 large avocados, slice into bite-sized pieces and add to the mixing bowl.",
+      "Add 1 cup of cooked corn (freshly cooked corn is best), toss in 1/4 cup chopped green onion, chopped bacon, and 2 Tbsp fresh Dill.",
+      "Add dressing ingredients to a small bowl and stir to combine. Drizzle over your salad and toss to combine. Serve with slices of hard boiled egg if desired."
+    ],
+    notes: "Author: Natasha of NatashasKitchen.com. Cost: $10-12. Use rotisserie chicken to save time. For a healthier version, use uncured turkey bacon."
+  },
+  {
+    id: 10,
+    title: "Baked Chicken Tacos",
+    category: "Mexican",
+    emoji: "🌮",
+    tags: ["chicken", "mexican", "kid-friendly"],
+    servings: 10,
+    prepTime: "15 min",
+    cookTime: "10 min",
+    totalTime: "25 min",
+    calories: 233,
+    nutrition: null,
+    costPerMeal: null,
+    ingredients: [
+      "1 tablespoon olive oil",
+      "1/2 pound cooked chicken, shredded (rotisserie works great)",
+      "1 ounce Taco Seasoning",
+      "1/2 cup onion, diced",
+      "1 can diced tomato 14.5 oz, fully drained",
+      "1 can Chopped Green Chiles 4.5 oz, fully drained",
+      "10 Stand and Stuff Taco Shells",
+      "8 ounces Refried Beans 1/2 can",
+      "2 cups Mexican Blend Cheese, shredded",
+      "Toppings: Old El Paso sliced jalapeños, sour cream, salsa, cilantro, shredded lettuce, or any favorite taco toppings"
+    ],
+    instructions: [
+      "Preheat oven to 400°F. Spray a 9x13 baking dish with nonstick spray.",
+      "Heat olive oil over medium heat in a medium skillet and cook for 2-3 minutes, or until the onion is translucent and fragrant.",
+      "Add onion to skillet and cook for 2-3 minutes until softened.",
+      "Stir in the chicken, taco seasoning, tomatoes (FULLY DRAINED), and green chiles (FULLY DRAINED). Stir to combine fully. Reduce to simmer and allow to cook for 5-8 minutes.",
+      "Place the taco shells in the baking dish, standing up. Fit 10 taco shells in the dish by adding 2 on each side.",
+      "Bake the taco shells for 5 minutes by themselves to allow them to crisp up. Remove from the oven.",
+      "Spoon 1 tablespoon of beans into the bottom of each taco shell. Top with the chicken mixture, almost to the top of each shell.",
+      "Sprinkle each shell generously with shredded cheese, the more the better!",
+      "Bake for 7-10 minutes or until cheese is fully melted and the edges of the shells are browned.",
+      "Remove from the oven and top with your favorite items. Enjoy!"
+    ],
+    notes: "Author: Becky Hardin - The Cookie Rookie. Drain tomatoes completely to prevent soggy shells. Omit green chiles for less spice."
+  }
+];
+
+let currentRecipe = null;
+let shoppingSelected = new Set();
+
+function getTagColor(tag) {
+  const colors = { chicken: '#e8f4e8', beef: '#fde8e0', mexican: '#fef3e0', quick: '#e8f0fe', 'kid-friendly': '#fce4ec', vegetarian: '#e8f5e9' };
+  return colors[tag] || '#f0f0f0';
+}
+
+function renderGrid(filtered) {
+  const grid = document.getElementById('recipeGrid');
+  if (!filtered.length) {
+    grid.innerHTML = '<div class="no-results">No recipes found… yet!</div>';
+    return;
+  }
+  grid.innerHTML = filtered.map((r, i) => `
+    <div class="card" onclick="openModal(${r.id})" style="animation-delay:${i*0.05}s">
+      <div class="card-header">
+        <div class="card-category">${r.category}</div>
+        <div class="card-title">${r.title}</div>
+        <div class="card-emoji">${r.emoji}</div>
+      </div>
+      <div class="card-meta">
+        ${r.totalTime ? `<span class="meta-item">⏱ ${r.totalTime}</span>` : ''}
+        ${r.servings ? `<span class="meta-item">👨‍👩‍👧 ${r.servings} servings</span>` : ''}
+        ${r.calories ? `<span class="meta-item">🔥 ${r.calories} cal</span>` : ''}
+        ${r.costPerMeal ? `<span class="meta-item">💰 ${r.costPerMeal}/meal</span>` : ''}
+      </div>
+      <div class="card-tags">
+        ${r.tags.map(t => `<span class="recipe-tag">${t}</span>`).join('')}
+      </div>
+      <div class="card-footer">
+        <span class="servings-badge">${r.ingredients.length} ingredients</span>
+        <span class="view-btn">View Recipe →</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+function openModal(id) {
+  const r = recipes.find(x => x.id === id);
+  currentRecipe = r;
+  document.getElementById('modalCategory').textContent = r.category;
+  document.getElementById('modalTitle').textContent = r.title;
+  document.getElementById('modalMeta').innerHTML = [
+    r.prepTime ? `<span>Prep: ${r.prepTime}</span>` : '',
+    r.cookTime ? `<span>Cook: ${r.cookTime}</span>` : '',
+    r.totalTime ? `<span>Total: ${r.totalTime}</span>` : '',
+    r.servings ? `<span>Servings: ${r.servings}</span>` : '',
+    r.calories ? `<span>Calories: ${r.calories}/serving</span>` : '',
+    r.costPerMeal ? `<span>Cost: ${r.costPerMeal}/meal</span>` : ''
+  ].filter(Boolean).join('');
+  document.getElementById('modalIngredients').innerHTML = r.ingredients.map(i => `<li>${i}</li>`).join('');
+  document.getElementById('modalInstructions').innerHTML = r.instructions.map(s => `<li><span>${s}</span></li>`).join('');
+
+  const nutEl = document.getElementById('modalNutrition');
+  if (r.nutrition) {
+    nutEl.innerHTML = `<div class="nutrition-box"><h4>Nutrition Per Serving</h4><div class="nutrition-grid">
+      ${r.calories ? `<div class="nutrition-item"><div class="n-val">${r.calories}</div><div class="n-label">Calories</div></div>` : ''}
+      ${Object.entries(r.nutrition).map(([k,v]) => `<div class="nutrition-item"><div class="n-val">${v}</div><div class="n-label">${k}</div></div>`).join('')}
+    </div></div>`;
+  } else { nutEl.innerHTML = ''; }
+
+  const notesEl = document.getElementById('modalNotes');
+  notesEl.innerHTML = r.notes ? `<div class="modal-notes">📝 ${r.notes}</div>` : '';
+
+  document.getElementById('modalOverlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function openShoppingPanel() {
+  const sel = document.getElementById('shopRecipeSelect');
+  sel.innerHTML = recipes.map(r => `
+    <label>
+      <input type="checkbox" value="${r.id}" ${shoppingSelected.has(r.id) ? 'checked' : ''} onchange="toggleShopRecipe(${r.id}, this.checked)">
+      ${r.emoji} ${r.title}
+    </label>
+  `).join('');
+  document.getElementById('shoppingListOutput').style.display = 'none';
+  document.getElementById('shoppingPanel').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeShoppingPanel() {
+  document.getElementById('shoppingPanel').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function toggleShopRecipe(id, checked) {
+  if (checked) shoppingSelected.add(id); else shoppingSelected.delete(id);
+}
+
+function addToShoppingFromModal() {
+  if (currentRecipe) {
+    shoppingSelected.add(currentRecipe.id);
+    closeModal();
+    openShoppingPanel();
+  }
+}
+
+function generateShoppingList() {
+  const selected = recipes.filter(r => shoppingSelected.has(r.id));
+  if (!selected.length) { alert('Please select at least one recipe!'); return; }
+  const allIngredients = selected.flatMap(r => r.ingredients.filter(i => !i.endsWith(':') && !i.toUpperCase() === i));
+  document.getElementById('shoppingListItems').innerHTML = allIngredients.map(i => `<li>${i}</li>`).join('');
+  document.getElementById('shoppingListOutput').style.display = 'block';
+}
+
+function copyList() {
+  const items = [...document.querySelectorAll('#shoppingListItems li')].map(li => '☐ ' + li.textContent).join('\n');
+  navigator.clipboard.writeText(items).then(() => alert('Shopping list copied!'));
+}
+
+// Search & filter
+let activeFilter = 'all';
+function applyFilters() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  let filtered = recipes;
+  if (activeFilter !== 'all') {
+    if (activeFilter === 'salad') {
+      filtered = filtered.filter(r => r.category === 'Salads' || r.category === 'Sides');
+    } else {
+      filtered = filtered.filter(r => r.tags.includes(activeFilter));
+    }
+  }
+  if (q) filtered = filtered.filter(r =>
+    r.title.toLowerCase().includes(q) ||
+    r.category.toLowerCase().includes(q) ||
+    r.ingredients.some(i => i.toLowerCase().includes(q))
+  );
+  renderGrid(filtered);
+}
+
+document.getElementById('searchInput').addEventListener('input', applyFilters);
+document.querySelectorAll('.tag-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tag-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    activeFilter = btn.dataset.filter;
+    applyFilters();
+  });
+});
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeModal(); closeShoppingPanel(); } });
+
+// Init
+renderGrid(recipes);
+document.getElementById('recipeCountBadge').textContent = `${recipes.length} recipes • Complete!`;
+</script>
+</body>
+</html>
